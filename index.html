@@ -60,6 +60,7 @@
     }
 
     .invite {
+      --church-w: min(34vw, 155px);
       position: relative;
       width: 100%;
       max-width: 480px;
@@ -96,17 +97,43 @@
     .church {
       top: 0;
       right: 0;
-      width: min(34vw, 155px);
+      width: var(--church-w);
+    }
+
+    .plane-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      overflow: hidden;
     }
 
     .plane-fly {
+      --fly-x: 0px;
+      --fly-y: 0px;
+      --fly-rot: 0deg;
       position: absolute;
-      left: 56.75%;
-      top: 5.08%;
-      width: 29.14%;
+      top: calc(0.0508 * var(--church-w) * 590 / 326);
+      right: calc(0.1411 * var(--church-w));
+      width: calc(0.2914 * var(--church-w));
       line-height: 0;
       transform-origin: 50% 55%;
-      animation: plane-fly-in 2.6s cubic-bezier(0.22, 0.7, 0.25, 1) both;
+      opacity: 0;
+    }
+
+    .plane-fly.ready {
+      opacity: 1;
+      animation: plane-fly-in 3s cubic-bezier(0.42, 0, 0.58, 1) both;
+    }
+
+    .plane-rot {
+      display: block;
+      line-height: 0;
+      transform-origin: 50% 55%;
+    }
+
+    .plane-fly.ready .plane-rot {
+      animation: plane-align 3s cubic-bezier(0.42, 0, 0.58, 1) both;
     }
 
     .plane-fly svg {
@@ -115,32 +142,51 @@
       height: auto;
       overflow: visible;
       transform-origin: 50% 55%;
-      animation: plane-bob 4.6s ease-in-out 2.6s infinite;
+    }
+
+    .plane-fly.ready svg {
+      animation: plane-bob 4.6s ease-in-out 3s infinite;
     }
 
     @keyframes plane-fly-in {
-      0% {
-        opacity: 0;
-        transform: translate(-195%, 18%) rotate(-8deg);
-      }
-      14% { opacity: 1; }
-      46% {
-        transform: translate(-125%, -14%) rotate(-3deg);
-      }
-      100% {
-        opacity: 1;
-        transform: translate(0, 0) rotate(0deg);
-      }
+      0%   { transform: translate(var(--fly-x), var(--fly-y)); }
+      100% { transform: translate(0, 0); }
+    }
+
+    @keyframes plane-align {
+      0%, 78% { transform: rotate(var(--fly-rot)); }
+      100%    { transform: rotate(0deg); }
     }
 
     @keyframes plane-bob {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(6%, -24%) rotate(-4.5deg); }
+      50%      { transform: translate(6%, -24%) rotate(-4.5deg); }
+    }
+
+    .maple {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: auto;
+      transform-origin: 28.4% 27.55%;
+      animation: maple-pulse 2.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes maple-pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .plane-fly,
-      .plane-fly svg {
+      .plane-fly.ready,
+      .plane-rot,
+      .plane-fly.ready .plane-rot,
+      .plane-fly svg,
+      .plane-fly.ready svg,
+      .maple {
         animation: none !important;
         opacity: 1;
         transform: none;
@@ -388,7 +434,7 @@
       }
 
       .floral-tl { width: 200px; }
-      .church { width: 152px; }
+      .invite { --church-w: 152px; }
       .floral-bl { width: 210px; }
       .floral-br { width: 200px; }
 
@@ -415,15 +461,10 @@
     </div>
     <div class="art church">
       <img src="church.webp" alt="Igreja Nossa Senhora do Carmo, em ilustração" width="326" height="590">
-
-      <span class="plane-fly" aria-hidden="true">
-        <svg viewBox="0 0 95 66" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <path fill="#b57c3b" d="M87.2 7.6 80.5 12 70 18.6 60 26.5 59.2 35 60.5 44 59.4 54 59.4 65 53.8 62.5 51 52 47.5 40.5 40 37.8 24 45.5 15.8 51 15.6 57.2 13.5 62 10.8 58.5 10 53.5 5 52.4 1.6 45.4 8 46.2 20 43 31 34.5 39.2 29 26 16.5 20.5 11.8 16.5 6.5 22 7.8 35.5 12.6 46 16.6 54 19.4 67 13.2 77.2 6.6 82.5 5.6Z"/>
-        </svg>
-      </span>
     </div>
     <div class="art floral-bl">
       <img src="floral-bl.webp" alt="" width="400" height="411">
+      <img class="maple" src="maple.webp" alt="" width="400" height="411">
     </div>
     <div class="art floral-br">
       <img src="floral-br.webp" alt="" width="324" height="401">
@@ -500,6 +541,86 @@
         <img src="rings.webp" alt="Alianças de ouro" width="330" height="158">
       </div>
     </div>
+  <div class="plane-layer" aria-hidden="true">
+      <span class="plane-fly">
+        <span class="plane-rot">
+          <svg viewBox="0 0 95 66" xmlns="http://www.w3.org/2000/svg" focusable="false">
+            <path fill="#b57c3b" d="M87.2 7.6 80.5 12 70 18.6 60 26.5 59.2 35 60.5 44 59.4 54 59.4 65 53.8 62.5 51 52 47.5 40.5 40 37.8 24 45.5 15.8 51 15.6 57.2 13.5 62 10.8 58.5 10 53.5 5 52.4 1.6 45.4 8 46.2 20 43 31 34.5 39.2 29 26 16.5 20.5 11.8 16.5 6.5 22 7.8 35.5 12.6 46 16.6 54 19.4 67 13.2 77.2 6.6 82.5 5.6Z"/>
+          </svg>
+        </span>
+      </span>
+    </div>
   </main>
+  <noscript><style>.plane-fly{opacity:1}</style></noscript>
+  <script>
+    (function () {
+      var plane = document.querySelector(".plane-fly");
+      if (!plane) return;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var shot = new URLSearchParams(location.search).get("shot");
+      function measure() {
+        var invite = document.querySelector(".invite");
+        var ir = invite.getBoundingClientRect();
+        var pr = plane.getBoundingClientRect();
+        var originX = pr.left + pr.width * 0.5;
+        var originY = pr.top + pr.height * 0.55;
+        var dx = ir.left - originX;
+        var dy = ir.bottom - originY;
+        var travel = Math.atan2(originY - ir.bottom, originX - ir.left) * 180 / Math.PI;
+        var restNose = Math.atan2(7.6 - 66 * 0.55, 87.2 - 95 * 0.5) * 180 / Math.PI;
+        var flyRot = travel - restNose;
+        plane.style.setProperty("--fly-x", dx + "px");
+        plane.style.setProperty("--fly-y", dy + "px");
+        plane.style.setProperty("--fly-rot", flyRot + "deg");
+        if (shot === "mid" || shot === "final") {
+          var t = shot === "mid" ? 0.5 : 1;
+          var x = dx * (1 - t);
+          var y = dy * (1 - t);
+          plane.style.animation = "none";
+          plane.style.opacity = "1";
+          plane.style.transform = "translate(" + x + "px," + y + "px)";
+          var rot = plane.querySelector(".plane-rot");
+          if (rot) {
+            rot.style.animation = "none";
+            rot.style.transform = "rotate(" + (t >= 1 ? 0 : flyRot) + "deg)";
+          }
+          var svg = plane.querySelector("svg");
+          if (svg) svg.style.animation = "none";
+          var maple = document.querySelector(".maple");
+          if (maple) {
+            maple.style.animation = "none";
+            if (shot === "mid") maple.style.transform = "scale(1.06)";
+          }
+          plane.classList.add("ready");
+          var m = document.createElement("meta");
+          m.name = "shot-metrics";
+          var el = document.documentElement;
+          var b = document.body;
+          var inv = document.querySelector(".invite");
+          m.content = "doc=" + el.scrollWidth + "x" + el.scrollHeight +
+            " client=" + el.clientWidth + "x" + el.clientHeight +
+            " body=" + b.scrollWidth + "x" + b.scrollHeight +
+            " bodyClient=" + b.clientWidth + "x" + b.clientHeight +
+            " invite=" + inv.scrollWidth + "x" + inv.scrollHeight +
+            " inviteClient=" + inv.clientWidth + "x" + inv.clientHeight +
+            " inner=" + window.innerWidth + "x" + window.innerHeight;
+          document.head.appendChild(m);
+          return;
+        }
+        plane.classList.add("ready");
+      }
+      if (reduce && !shot) {
+        plane.classList.add("ready");
+        return;
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () {
+          requestAnimationFrame(measure);
+        });
+      } else {
+        requestAnimationFrame(measure);
+      }
+    })();
+  </script>
 </body>
 </html>
