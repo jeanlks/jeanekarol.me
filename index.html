@@ -10,6 +10,7 @@
   <link rel="canonical" href="https://jeanekarol.me/">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" as="image" href="invite-card.webp" type="image/webp">
   <link rel="preload" as="image" href="env-paper.webp" type="image/webp">
   <link rel="preload" as="image" href="env-seal-sh.webp" type="image/webp">
   <link rel="preload" as="image" href="env-front.webp" type="image/webp">
@@ -62,47 +63,76 @@
       min-height: 100svh;
     }
 
-    .invite {
-      --church-w: min(34vw, 155px);
-      position: relative;
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
+    /* ——— The card IS the invitation artwork (invite-card.webp = invite-ref.jpg with the
+         K♥J monogram, the plane and the little flourish above the rings lifted out so they can
+         animate / make room for the RSVP button). Everything is placed in % of the card. ——— */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       min-height: 100dvh;
-      min-height: 100svh;
-      background:
-        radial-gradient(ellipse at 18% 8%, rgba(255,255,255,0.45), transparent 46%),
-        radial-gradient(ellipse at 82% 92%, rgba(210,176,140,0.22), transparent 50%),
-        var(--cream);
+      background: radial-gradient(ellipse at 50% 30%, #f0dfc8, var(--page));
+    }
+
+    .invite {
+      position: relative;
+      flex: none;
+      width: min(100vw, 560px, calc((100vh - 1.7rem) * 2 / 3));
+      width: min(100vw, 560px, calc((100dvh - 1.7rem) * 2 / 3));
+      aspect-ratio: 2 / 3;
+      background: var(--cream);
       overflow: hidden;
       isolation: isolate;
+      container-type: inline-size;
+      box-shadow:
+        0 1px 2px rgba(90, 50, 20, 0.08),
+        0 14px 40px rgba(80, 45, 15, 0.18);
     }
 
-    .art {
-      position: absolute;
-      pointer-events: none;
-      user-select: none;
-      z-index: 1;
+    .card-img,
+    .card-img img { display: block; width: 100%; height: 100%; }
+    .card-img { position: absolute; inset: 0; z-index: 0; user-select: none; pointer-events: none; }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      margin: -1px; padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
     }
 
-    .art img {
-      display: block;
-      width: 100%;
+    @media (min-width: 600px) {
+      body { padding: 0.85rem 1rem; }
+      .invite {
+        width: min(calc(100vw - 2rem), 560px, calc((100vh - 1.7rem) * 2 / 3));
+        width: min(calc(100vw - 2rem), 560px, calc((100dvh - 1.7rem) * 2 / 3));
+        border-radius: 6px;
+      }
+    }
+
+    @media (max-width: 599px) {
+      html, body { overflow: hidden; height: 100%; }
+    }
+
+    .ov { position: absolute; pointer-events: none; user-select: none; }
+
+    /* maple leaf: pulses on top of the identical leaf in the artwork */
+    .maple {
+      left: 2.051%; top: 74.349%; width: 18.457%;
       height: auto;
+      z-index: 2;
+      transform-origin: 48.942% 44.608%;
+      animation: maple-pulse 2.5s ease-in-out infinite;
+    }
+    @keyframes maple-pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.06); }
     }
 
-    .floral-tl {
-      top: 0;
-      left: 0;
-      width: min(46vw, 210px);
-    }
-
-    .church {
-      top: 0;
-      right: 0;
-      width: var(--church-w);
-    }
-
+    /* plane: flies in from the bottom-left corner of the card, settles on its spot, then bobs */
     .plane-layer {
       position: absolute;
       inset: 0;
@@ -110,359 +140,118 @@
       pointer-events: none;
       overflow: hidden;
     }
-
     .plane-fly {
       --fly-x: 0px;
       --fly-y: 0px;
       --fly-rot: 0deg;
       position: absolute;
-      top: calc(0.0508 * var(--church-w) * 590 / 326);
-      right: calc(0.1411 * var(--church-w));
-      width: calc(0.2914 * var(--church-w));
+      left: 84.570%; top: 1.823%; width: 11.133%;
       line-height: 0;
       transform-origin: 50% 55%;
       opacity: 0;
     }
-
     .plane-fly.ready {
       opacity: 1;
       animation: plane-fly-in 3s cubic-bezier(0.42, 0, 0.58, 1) both;
     }
-
     .plane-rot {
       display: block;
       line-height: 0;
       transform-origin: 50% 55%;
     }
-
     .plane-fly.ready .plane-rot {
       animation: plane-align 3s cubic-bezier(0.42, 0, 0.58, 1) both;
     }
-
-    .plane-fly svg {
+    .plane-fly img {
       display: block;
       width: 100%;
       height: auto;
-      overflow: visible;
       transform-origin: 50% 55%;
     }
-
-    .plane-fly.ready svg {
+    .plane-fly.ready img {
       animation: plane-bob 4.6s ease-in-out 3s infinite;
     }
-
     @keyframes plane-fly-in {
       0%   { transform: translate(var(--fly-x), var(--fly-y)); }
       100% { transform: translate(0, 0); }
     }
-
     @keyframes plane-align {
       0%, 78% { transform: rotate(var(--fly-rot)); }
       100%    { transform: rotate(0deg); }
     }
-
     @keyframes plane-bob {
       0%, 100% { transform: translate(0, 0) rotate(0deg); }
       50%      { transform: translate(6%, -24%) rotate(-4.5deg); }
     }
 
-    .maple {
+    /* K ♥ J: the artwork's own letters are revealed by a pen (mask strokes that follow the
+       letters' centre-lines), then the heart pops in and pulses. */
+    .kj {
       position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      height: auto;
-      transform-origin: 28.4% 27.55%;
-      animation: maple-pulse 2.5s ease-in-out infinite;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      z-index: 3;
+      overflow: visible;
       pointer-events: none;
     }
-
-    @keyframes maple-pulse {
-      0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.06); }
+    .kj-pen path {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 1;
+      stroke-opacity: 0;
     }
+    .kj-rest { opacity: 0; }
+    html.is-open .kj-pen path {
+      animation: kj-draw var(--t) linear var(--d) forwards;
+    }
+    html.is-open .kj-rest {
+      animation: kj-rest 0.45s ease 2.770s forwards;
+    }
+    @keyframes kj-draw {
+      from { stroke-dashoffset: 1; stroke-opacity: 1; }
+      to   { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    @keyframes kj-rest { to { opacity: 1; } }
+
+    .kj-heart {
+      left: 46.484%; top: 19.076%; width: 9.082%;
+      height: auto;
+      z-index: 4;
+      opacity: 0;
+      transform-origin: 46.237% 96.154%;
+    }
+    html.is-open .kj-heart {
+      animation:
+        kj-heart-in 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) 1.340s forwards,
+        kj-heart-pulse 2.2s ease-in-out 1.990s infinite;
+    }
+    @keyframes kj-heart-in {
+      from { opacity: 0; transform: scale(0.7); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes kj-heart-pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.14); }
+    }
+
+    html.is-sealed .maple,
+    html.is-opening .maple { animation: none; }
+    html.is-open .maple { animation: maple-pulse 2.5s ease-in-out infinite; }
 
     @media (prefers-reduced-motion: reduce) {
       .plane-fly,
       .plane-fly.ready,
       .plane-rot,
       .plane-fly.ready .plane-rot,
-      .plane-fly svg,
-      .plane-fly.ready svg,
+      .plane-fly img,
+      .plane-fly.ready img,
       .maple {
         animation: none !important;
         opacity: 1;
         transform: none;
       }
-    }
-
-    .floral-bl {
-      bottom: 0;
-      left: 0;
-      width: min(48vw, 220px);
-    }
-
-    .floral-br {
-      bottom: 0;
-      right: 0;
-      width: min(46vw, 210px);
-    }
-
-    .content {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      /* On mobile, names sit on cream below the full church painting. */
-      padding: calc(var(--church-w) * 590 / 326 + 0.15rem) 1.15rem max(4.4rem, 16vw);
-    }
-
-    .title-block {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .monogram {
-      font-family: "Great Vibes", cursive;
-      font-weight: 400;
-      font-size: clamp(4.3rem, 21vw, 5.8rem);
-      line-height: 0.82;
-      color: var(--gold);
-      letter-spacing: 0.01em;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 0.02em;
-    }
-
-    .monogram .letter { display: block; }
-
-    .monogram .heart {
-      display: inline-flex;
-      align-items: center;
-      width: 0.34em;
-      margin: 0.18em -0.04em 0;
-    }
-
-    .monogram .heart svg {
-      width: 100%;
-      height: auto;
-      fill: var(--gold);
-    }
-
-    h1 {
-      font-family: "Great Vibes", cursive;
-      font-weight: 400;
-      font-size: clamp(2.45rem, 12vw, 3.25rem);
-      color: var(--gold);
-      line-height: 0.95;
-      margin-top: 0.08em;
-      letter-spacing: 0.01em;
-      white-space: nowrap;
-    }
-
-    .flourish {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.18rem;
-      margin: 0.4rem 0 0.7rem;
-      color: var(--gold);
-    }
-
-    .flourish svg {
-      width: 0.95rem;
-      height: 0.95rem;
-      fill: var(--gold);
-    }
-
-    .flourish.double svg { width: 0.82rem; height: 0.82rem; }
-
-    .lead, .close {
-      font-style: italic;
-      font-weight: 500;
-      font-size: clamp(1.08rem, 4.5vw, 1.28rem);
-      line-height: 1.38;
-      color: var(--ink);
-      max-width: 20.5rem;
-    }
-
-    .details {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.95rem;
-      margin: 0.95rem 0 0.85rem;
-      color: var(--ink);
-    }
-
-    .details .item {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      text-align: left;
-    }
-
-    .details .icon {
-      flex: 0 0 auto;
-      width: 1.45rem;
-      height: 1.45rem;
-      color: var(--gold-deep);
-    }
-
-    .details .icon svg {
-      width: 100%;
-      height: 100%;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 1.6;
-    }
-
-    .date-text {
-      font-style: normal;
-      font-weight: 600;
-      font-size: clamp(1.12rem, 4.6vw, 1.32rem);
-      line-height: 1.15;
-      color: var(--ink);
-    }
-
-    .time-text {
-      font-style: normal;
-      font-weight: 600;
-      font-size: clamp(1.35rem, 5.6vw, 1.6rem);
-      letter-spacing: 0.02em;
-      line-height: 1;
-      color: var(--ink);
-    }
-
-    .rule {
-      width: 1px;
-      height: 2.5rem;
-      background: var(--gold);
-      opacity: 0.7;
-      flex: 0 0 auto;
-    }
-
-    .venue {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 0.4rem;
-      margin: 0.15rem 0 0.15rem;
-    }
-
-    .venue .pin {
-      width: 1.2rem;
-      height: 1.2rem;
-      margin-top: 0.18rem;
-      flex: 0 0 auto;
-      color: var(--gold-deep);
-    }
-
-    .venue .pin svg {
-      width: 100%;
-      height: 100%;
-      fill: currentColor;
-    }
-
-    .venue-text { text-align: left; }
-
-    .venue h2 {
-      font-style: normal;
-      font-weight: 600;
-      font-size: clamp(1.12rem, 4.6vw, 1.3rem);
-      line-height: 1.2;
-      color: var(--ink);
-    }
-
-    .city {
-      font-style: italic;
-      font-weight: 500;
-      font-size: clamp(1.02rem, 4.2vw, 1.18rem);
-      color: var(--ink-soft);
-      margin-top: 0.1rem;
-    }
-
-    .map {
-      display: inline-flex;
-      align-items: center;
-      margin-top: 0.2rem;
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      font-weight: 600;
-      font-size: 0.98rem;
-      color: var(--gold-deep);
-      text-decoration: underline;
-      text-underline-offset: 0.18em;
-      padding: 0.55rem 0.4rem;
-      line-height: 1.2;
-    }
-
-    .map:hover, .map:focus-visible {
-      color: var(--ink);
-    }
-
-    .close { margin-top: 0.15rem; }
-
-    .rings {
-      width: min(42vw, 180px);
-      margin-top: 0.55rem;
-      pointer-events: none;
-      user-select: none;
-    }
-
-    .rings img { display: block; width: 100%; height: auto; }
-
-    @media (min-width: 600px) {
-      body {
-        background:
-          radial-gradient(ellipse at 50% 30%, #f0dfc8, var(--page));
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 0.85rem 1rem;
-        min-height: 100dvh;
-      }
-
-      .invite {
-        min-height: 0;
-        border-radius: 6px;
-        box-shadow:
-          0 1px 2px rgba(90, 50, 20, 0.08),
-          0 18px 50px rgba(80, 45, 15, 0.2);
-      }
-
-      .floral-tl { width: 200px; }
-      .invite { --church-w: 152px; }
-      .floral-bl { width: 210px; }
-      .floral-br { width: 200px; }
-
-      .content {
-        padding: 6.2rem 1.5rem 6.4rem;
-      }
-
-      .monogram { font-size: 5.15rem; }
-      h1 { font-size: 3.2rem; }
-      .title-block { transform: translateX(-1rem); }
-    }
-
-    @media (max-width: 599px) {
-      html, body { overflow: hidden; height: 100%; }
-      .flourish { margin: 0.28rem 0 0.4rem; }
-      .details { margin: 0.65rem 0 0.5rem; }
-      .rings { margin-top: 0.2rem; }
-      .close { margin-top: 0.05rem; }
-      .map { margin-top: 0.05rem; padding-top: 0.4rem; padding-bottom: 0.4rem; }
-    }
-
-    @media (max-width: 359px) {
-      .content { padding-left: 0.9rem; padding-right: 0.9rem; }
-      .monogram { font-size: 4rem; }
-      h1 { font-size: 2.4rem; }
+      .kj-pen path { animation: none !important; stroke-opacity: 1; stroke-dashoffset: 0; }
+      .kj-rest { animation: none !important; opacity: 1; }
+      .kj-heart { animation: none !important; opacity: 1; transform: none; }
     }
 
     /* —— Envelope: one continuous opening ——
@@ -700,56 +489,6 @@
       .env-hint { font-size: 1.2rem; }
     }
 
-    /* —— TEST: monogram draws itself as a gold line, then fills; heart pulses —— */
-    .monogram .letter { line-height: 0; }
-    .monogram .glyph { display: block; overflow: visible; }
-    .monogram .glyph path {
-      fill: transparent;
-      stroke: var(--gold);
-      stroke-width: 12;
-      stroke-linejoin: round;
-      stroke-linecap: round;
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      stroke-opacity: 0;
-    }
-    .monogram .heart svg { opacity: 0; transform-origin: 50% 55%; }
-
-    html.is-open .letter-k .glyph path {
-      animation:
-        glyph-draw 1.7s cubic-bezier(0.45, 0.05, 0.3, 1) 0s forwards,
-        glyph-fill 0.8s ease 1.45s forwards;
-    }
-    html.is-open .letter-j .glyph path {
-      animation:
-        glyph-draw 1.7s cubic-bezier(0.45, 0.05, 0.3, 1) 0.9s forwards,
-        glyph-fill 0.8s ease 2.35s forwards;
-    }
-    html.is-open .monogram .heart svg {
-      animation:
-        heart-in 0.6s ease 1.4s forwards,
-        heart-pulse 2.2s ease-in-out 2.1s infinite;
-    }
-
-    @keyframes glyph-draw {
-      0%   { stroke-dashoffset: 1; stroke-opacity: 1; }
-      100% { stroke-dashoffset: 0; stroke-opacity: 1; }
-    }
-    @keyframes glyph-fill {
-      from { fill: transparent; stroke-dashoffset: 0; stroke-opacity: 1; }
-      to   { fill: var(--gold); stroke-dashoffset: 0; stroke-opacity: 0; }
-    }
-    @keyframes heart-in { to { opacity: 1; } }
-    @keyframes heart-pulse {
-      0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.14); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .monogram .glyph path { fill: var(--gold); stroke: none; animation: none !important; }
-      .monogram .heart svg { opacity: 1; animation: none !important; }
-    }
-
     /* —— TEST RSVP (test-rsvp.html only) —— */
     .rsvp-open {
       appearance: none;
@@ -955,6 +694,51 @@
     @media (max-width: 599px) {
       .rsvp-open { font-size: 0.98rem; padding: 0.32rem 1.05rem 0.36rem; }
     }
+
+    /* ——— RSVP button + map link, laid over the artwork (sizes follow the card width) ——— */
+    .invite .rsvp-open {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 86.05%;
+      transform: translate(-50%, -50%);
+      margin: 0;
+      padding: 0.32rem 1.05rem 0.36rem;
+      padding: 1.05cqw 4.6cqw 1.25cqw;
+      font-size: 0.98rem;
+      font-size: 4.05cqw;
+      line-height: 1.25;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    .invite .rsvp-open::after {   /* larger invisible touch target */
+      content: "";
+      position: absolute;
+      inset: -2.2cqw -2cqw;
+      border-radius: 999px;
+    }
+    .invite .map:hover, .invite .map:focus-visible { color: var(--ink); }
+    .invite .map {
+      position: absolute;
+      z-index: 6;
+      left: 62.6%;
+      top: 70.85%;
+      transform: translateY(-50%);
+      margin: 0;
+      padding: 0.5rem 0.4rem;
+      padding: 1.6cqw 1.4cqw;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--gold-deep);
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+      font-size: 0.9rem;
+      font-size: 3.55cqw;
+      line-height: 1.2;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
   </style>
 </head>
 <body>
@@ -988,99 +772,56 @@
   <div class="env-clip">
   <div class="env-card-shadow" aria-hidden="true"></div>
   <main class="invite">
-    <div class="art floral-tl">
-      <img src="floral-tl.webp" alt="" width="340" height="410">
+    <h1 class="sr-only">Karol &amp; Jean</h1>
+    <p class="sr-only">K e J. Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2028, 16h30. Igreja Nossa Senhora do Carmo, Pirenópolis – GO. Será uma honra compartilhar este momento tão especial com você!</p>
+
+    <div class="card-img" aria-hidden="true">
+      <img src="invite-card.webp" alt="" width="1024" height="1536" decoding="async">
     </div>
-    <div class="art church">
-      <img src="church.webp" alt="Igreja Nossa Senhora do Carmo, em ilustração" width="326" height="590">
-    </div>
-    <div class="art floral-bl">
-      <img src="floral-bl.webp" alt="" width="400" height="411">
-      <img class="maple" src="maple.webp" alt="" width="400" height="411">
-    </div>
-    <div class="art floral-br">
-      <img src="floral-br.webp" alt="" width="324" height="401">
-    </div>
+    <img class="ov maple" src="maple-cut.webp" alt="" width="189" height="204" aria-hidden="true">
+    <svg class="kj" viewBox="0 0 1024 1536" aria-hidden="true" focusable="false">
+      <defs>
+        <mask id="kj-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536">
+          <g class="kj-pen" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" style="--d:0.0s;--t:0.262s;stroke-width:14.0" d="M276 327 L272 327 L268 327 L264 326 L260 324 L256 323 L252 320 L248 316 L245 312 L242 308 L241 304 L239 300 L237 296 L237 292 L237 288 L237 284 L238 280 L239 276 L240 272 L241 268 L243 264 L247 260 L250 256 L253 252 L257 249 L261 245 L265 242 L269 240 L273 237 L277 236 L281 234 L285 232 L289 231 L293 230 L297 229 L301 228 L305 228 L309 227 L313 227 L317 226 L321 226 L325 225 L329 225 L333 225 L337 225 L341 225 L345 225 L349 225 L353 225 L357 225 L361 225 L365 225 L369 224 L373 224 L377 224 L381 224 L385 223 L389 222 L393 221 L397 222 L401 224 L402 225"/>
+          <path pathLength="1" style="--d:0.262s;--t:0.05s;stroke-width:20.1" d="M402 225 L406 221 L409 218 L413 215 L417 213 L421 211 L425 208 L427 206"/>
+          <path pathLength="1" style="--d:0.334s;--t:0.102s;stroke-width:28.0" d="M402 225 L401 229 L399 233 L397 237 L394 241 L392 245 L390 249 L388 253 L387 257 L385 261 L383 265 L381 269 L380 273 L378 277 L376 281 L375 285 L374 289 L372 293 L371 297 L369 301 L368 305 L367 309 L366 313 L366 316"/>
+          <path pathLength="1" style="--d:0.436s;--t:0.05s;stroke-width:29.1" d="M366 316 L362 319 L361 323 L359 327 L358 331 L356 335 L355 339 L354 343 L353 347 L353 349"/>
+          <path pathLength="1" style="--d:0.474s;--t:0.05s;stroke-width:30.5" d="M353 349 L350 352 L347 356"/>
+          <path pathLength="1" style="--d:0.483s;--t:0.467s;stroke-width:27.7" d="M347 356 L347 360 L345 364 L343 368 L342 372 L340 376 L338 380 L337 384 L334 388 L332 392 L331 396 L328 400 L326 404 L324 408 L321 412 L318 416 L316 420 L313 424 L310 428 L307 432 L305 435 L302 438 L299 442 L295 446 L291 449 L287 453 L283 457 L279 459 L275 462 L271 464 L267 466 L263 468 L259 470 L255 471 L251 472 L247 473 L243 474 L239 475 L235 475 L231 475 L227 475 L223 474 L219 473 L215 472 L211 470 L207 469 L203 467 L199 464 L196 460 L192 456 L189 452 L188 448 L186 444 L185 440 L185 436 L185 432 L185 428 L185 424 L186 420 L187 416 L188 412 L189 408 L191 404 L193 400 L195 396 L198 392 L201 388 L203 384 L206 381 L210 378 L214 374 L218 371 L221 367 L225 365 L229 363 L233 361 L237 359 L241 357 L245 355 L249 353 L253 352 L257 351 L261 350 L265 348 L269 348 L273 347 L277 346 L281 346 L285 345 L289 345 L293 345 L297 345 L301 345 L305 345 L309 345 L313 345 L317 346 L321 346 L325 347 L329 348 L333 348 L337 349 L341 350 L345 354 L347 356"/>
+          <path pathLength="1" style="--d:0.99s;--t:0.056s;stroke-width:24.5" d="M353 349 L357 353 L361 356 L365 358 L369 359 L373 360 L377 362 L381 363 L385 365 L389 365 L393 366 L397 366 L401 362 L402 362"/>
+          <path pathLength="1" style="--d:1.046s;--t:0.05s;stroke-width:32.3" d="M402 362 L405 365 L408 369 L410 373 L411 377 L412 381 L415 385 L416 386"/>
+          <path pathLength="1" style="--d:1.075s;--t:0.16s;stroke-width:30.4" d="M416 386 L417 390 L417 394 L418 398 L420 402 L421 406 L423 410 L426 414 L427 418 L428 422 L430 426 L432 430 L434 434 L436 438 L438 442 L441 446 L444 450 L446 454 L450 458 L454 462 L458 465 L462 468 L466 470 L470 473 L474 474 L478 474 L482 475 L486 475 L490 474 L494 474 L498 473 L502 471 L506 468 L510 465 L512 461 L515 458"/>
+          <path pathLength="1" style="--d:1.276s;--t:0.234s;stroke-width:16.4" d="M416 386 L420 383 L424 380 L428 379 L432 380 L436 381 L440 382 L444 382 L448 383 L452 383 L456 383 L460 383 L464 383 L468 383 L472 382 L476 382 L480 382 L484 381 L488 380 L492 379 L496 379 L500 377 L504 375 L508 374 L512 372 L516 369 L520 369 L524 371 L528 375 L532 376 L536 378 L540 380 L544 381 L548 382 L552 384 L556 384 L560 385 L564 385 L568 386 L572 386 L576 386 L580 386 L584 386 L588 386 L592 386 L596 385 L600 384 L604 383 L608 382 L612 380 L616 378 L620 377 L624 375 L628 375 L632 379 L634 381"/>
+          <path pathLength="1" style="--d:1.51s;--t:0.05s;stroke-width:31.4" d="M634 381 L633 385 L633 389 L632 393 L631 396"/>
+          <path pathLength="1" style="--d:1.525s;--t:0.358s;stroke-width:30.0" d="M631 396 L630 400 L630 404 L629 408 L628 412 L627 416 L625 420 L624 424 L623 428 L622 432 L621 436 L620 440 L619 444 L617 448 L615 452 L614 456 L612 460 L610 464 L608 468 L606 472 L604 476 L601 480 L599 484 L596 488 L592 492 L589 496 L585 500 L581 503 L577 506 L573 509 L569 511 L565 513 L561 514 L557 515 L553 515 L549 515 L545 514 L541 513 L537 512 L533 508 L530 504 L527 500 L526 496 L526 492 L526 488 L526 484 L526 480 L527 476 L528 472 L530 468 L531 464 L533 460 L535 456 L538 452 L541 448 L543 444 L547 440 L550 436 L554 432 L558 428 L562 424 L566 421 L570 418 L574 415 L578 412 L582 409 L586 407 L590 404 L594 402 L598 400 L602 398 L606 396 L610 394 L614 392 L618 390 L622 390 L626 392 L630 396 L631 396"/>
+          <path pathLength="1" style="--d:1.924s;--t:0.05s;stroke-width:33.7" d="M634 381 L636 377 L637 373 L638 373"/>
+          <path pathLength="1" style="--d:1.933s;--t:0.124s;stroke-width:30.4" d="M638 373 L638 369 L639 365 L640 361 L641 357 L642 353 L642 349 L643 345 L644 341 L645 337 L646 333 L647 329 L648 325 L649 321 L650 317 L651 313 L653 309 L654 305 L656 301 L657 297 L658 293 L660 289 L661 285 L664 281 L665 277 L668 273 L669 269 L671 265 L672 261 L672 259"/>
+          <path pathLength="1" style="--d:2.057s;--t:0.05s;stroke-width:21.4" d="M672 259 L676 256 L680 254 L684 250 L688 247 L692 245 L696 243 L697 243"/>
+          <path pathLength="1" style="--d:2.127s;--t:0.136s;stroke-width:14.0" d="M672 259 L668 257 L664 257 L660 258 L656 259 L652 259 L648 261 L644 262 L640 263 L636 265 L632 266 L628 268 L624 270 L620 273 L616 275 L612 279 L608 283 L604 287 L602 291 L600 295 L599 299 L598 303 L598 307 L598 311 L598 315 L599 319 L602 323 L605 327 L609 331 L613 333 L617 333"/>
+          <path pathLength="1" style="--d:2.304s;--t:0.067s;stroke-width:22.2" d="M638 373 L642 377 L646 377 L650 377 L654 377 L658 376 L662 375 L666 375 L670 375 L674 375 L678 375 L682 376 L686 376 L690 377 L694 379 L698 381 L702 383"/>
+          <path pathLength="1" style="--d:2.411s;--t:0.05s;stroke-width:29.5" d="M402 362 L402 358 L401 354 L399 350 L397 346 L395 342 L393 338 L390 334 L388 330 L384 326 L383 322"/>
+          <path pathLength="1" style="--d:2.457s;--t:0.05s;stroke-width:26.6" d="M383 322 L379 321 L375 321 L371 320 L367 317 L366 316"/>
+          <path pathLength="1" style="--d:2.516s;--t:0.204s;stroke-width:25.2" d="M383 322 L387 318 L391 315 L395 314 L399 312 L403 310 L407 307 L411 304 L415 302 L418 298 L422 295 L426 292 L429 288 L432 284 L436 280 L439 277 L441 273 L445 269 L447 265 L450 261 L452 257 L454 253 L457 249 L460 245 L462 241 L465 237 L467 233 L470 229 L474 225 L477 221 L481 217 L485 213 L489 210 L493 208 L497 206 L501 204 L505 203 L509 203 L513 204 L517 206 L521 209 L525 213 L526 216"/>
+          </g>
+          <rect class="kj-rest" x="176" y="195" width="535" height="329" fill="#fff"/>
+        </mask>
+      </defs>
+      <image href="kj-letters.webp" x="176" y="195" width="535" height="329" mask="url(#kj-mask)"/>
+    </svg>
+    <img class="ov kj-heart" src="kj-heart.webp" alt="" width="93" height="78" aria-hidden="true">
 
-    <div class="content">
-      <div class="title-block">
-      <p class="monogram" aria-label="K e J">
-        <span class="letter letter-k"><svg class="glyph" viewBox="0 -635 1213 820" style="width:1.2130em;height:0.820em" aria-hidden="true" focusable="false"><path pathLength="1" d="M1230 185Q1160 185 1094.5 141.5Q1029 98 983 -3Q963 -48 950.5 -94Q938 -140 932 -180Q926 -220 926 -246Q926 -278 933 -282Q952 -280 996.5 -298Q1041 -316 1102.5 -351Q1164 -386 1235.5 -435.5Q1307 -485 1379.5 -547Q1452 -609 1519 -681Q1586 -753 1637 -832Q1644 -843 1648 -848Q1652 -853 1656 -853Q1661 -853 1665 -848.5Q1669 -844 1669 -839Q1669 -831 1662 -820Q1614 -740 1548.5 -663.5Q1483 -587 1409 -520Q1335 -453 1260 -399Q1185 -345 1117 -309Q1049 -273 997 -260Q994 -262 994 -250Q994 -233 1001 -195.5Q1008 -158 1022.5 -110.5Q1037 -63 1058 -14Q1096 75 1147.5 108.5Q1199 142 1254 142Q1289 142 1326 128Q1363 114 1394 89.5Q1425 65 1442 32Q1448 22 1451 22Q1458 22 1458 30Q1458 33 1456.5 36.5Q1455 40 1450 51Q1436 79 1403.5 110.5Q1371 142 1326.5 163.5Q1282 185 1230 185ZM381 172Q313 172 249.5 153.5Q186 135 135.5 99Q85 63 55.5 11Q26 -41 26 -107Q26 -155 40.5 -192.5Q55 -230 76.5 -255Q98 -280 119.5 -293Q141 -306 155 -306Q165 -306 165 -300Q165 -295 160 -292Q137 -280 113 -257Q89 -234 73 -197Q57 -160 57 -105Q57 -45 82.5 -2.5Q108 40 149.5 67Q191 94 239 106.5Q287 119 331 119Q429 119 514 81Q599 43 669.5 -20.5Q740 -84 794 -162Q848 -240 883 -320Q896 -349 914 -389.5Q932 -430 953 -476Q974 -522 994 -566Q1014 -610 1030.5 -645.5Q1047 -681 1057 -700Q990 -692 912.5 -685.5Q835 -679 765 -659Q687 -637 637.5 -595Q588 -553 564.5 -504Q541 -455 541 -412Q541 -360 567 -326.5Q593 -293 642 -293Q679 -293 708 -314.5Q737 -336 754 -370.5Q771 -405 771 -444Q771 -460 768 -471Q765 -482 765 -488Q765 -495 770 -495Q777 -495 783 -483Q793 -460 793 -438Q793 -391 770 -353.5Q747 -316 711 -294Q675 -272 635 -272Q588 -272 553.5 -294.5Q519 -317 500 -354Q481 -391 481 -434Q481 -483 508 -533.5Q535 -584 595 -625.5Q655 -667 753 -689Q835 -707 920 -712.5Q1005 -718 1070 -724Q1105 -778 1127 -792.5Q1149 -807 1167 -807Q1185 -807 1195.5 -797Q1206 -787 1206 -773Q1206 -753 1178.5 -730.5Q1151 -708 1086 -701Q1054 -642 1027 -569.5Q1000 -497 973 -418Q946 -339 914 -261Q860 -131 786 -33.5Q712 64 612 118Q512 172 381 172ZM1105 -726Q1130 -728 1153 -740.5Q1176 -753 1176 -768Q1176 -778 1166 -778Q1157 -778 1141 -766.5Q1125 -755 1105 -726Z"/></svg></span>
-        <span class="heart" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg>
-        </span>
-        <span class="letter letter-j"><svg class="glyph" viewBox="0 -635 982 820" style="width:0.9820em;height:0.820em" aria-hidden="true" focusable="false"><path pathLength="1" d="M277 382Q182 382 105.5 350Q29 318 -15.5 257Q-60 196 -60 110Q-60 30 -29 -21.5Q2 -73 39 -99Q60 -114 78 -120.5Q96 -127 102 -127Q108 -127 108 -122Q108 -117 103 -114Q51 -83 23.5 -26Q-4 31 -4 99Q-4 177 32 234.5Q68 292 132 323Q196 354 280 354Q422 354 551 242Q680 130 800 -70Q845 -147 885 -229Q925 -311 961 -391Q997 -469 1029.5 -531.5Q1062 -594 1086.5 -637Q1111 -680 1122 -697Q869 -663 730.5 -589Q592 -515 592 -399Q592 -339 623 -309.5Q654 -280 694 -280Q733 -280 772.5 -305Q812 -330 838.5 -374.5Q865 -419 865 -478Q865 -507 847 -525Q847 -535 857 -535Q869 -535 878.5 -517Q888 -499 888 -472Q888 -405 856.5 -356.5Q825 -308 776.5 -282Q728 -256 677 -256Q638 -256 603 -273Q568 -290 545.5 -325Q523 -360 523 -412Q523 -480 568.5 -530.5Q614 -581 696.5 -617Q779 -653 891.5 -679Q1004 -705 1139 -724Q1167 -763 1190.5 -785Q1214 -807 1242 -807Q1258 -807 1267.5 -799Q1277 -791 1277 -775Q1277 -752 1258 -737.5Q1239 -723 1210 -714.5Q1181 -706 1152 -701Q1115 -637 1087.5 -569.5Q1060 -502 1036.5 -431.5Q1013 -361 986.5 -287.5Q960 -214 924 -137Q849 22 751 138.5Q653 255 534 318.5Q415 382 277 382ZM1170 -726Q1211 -733 1225 -743.5Q1239 -754 1239 -763Q1239 -775 1227 -775Q1216 -775 1200.5 -758.5Q1185 -742 1170 -726Z"/></svg></span>
-      </p>
+    <a class="map"
+       href="https://www.google.com/maps/search/?api=1&amp;query=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO"
+       target="_blank"
+       rel="noopener noreferrer">Ver no mapa</a>
 
-      <h1>Karol &amp; Jean</h1>
-      </div>
+    <button type="button" class="rsvp-open" aria-haspopup="dialog" aria-controls="rsvp-dialog">Confirmar presença</button>
 
-      <div class="flourish double" aria-hidden="true">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg>
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg>
-      </div>
-
-      <p class="lead">Com imensa alegria, convidamos você para celebrar o nosso casamento!</p>
-
-      <div class="details">
-        <div class="item">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <rect x="3.5" y="5.5" width="17" height="15" rx="2"/>
-              <path d="M3.5 9.5h17"/>
-              <path d="M8 3.5v4M16 3.5v4"/>
-            </svg>
-          </span>
-          <p class="date-text">13 de Fevereiro<br>de 2028</p>
-        </div>
-        <div class="rule" aria-hidden="true"></div>
-        <div class="item">
-          <span class="icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="12" r="8.25"/>
-              <path d="M12 7.5V12l3.2 2"/>
-            </svg>
-          </span>
-          <p class="time-text">16h30</p>
-        </div>
-      </div>
-
-      <div class="venue">
-        <span class="pin" aria-hidden="true">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 22s7.2-7.05 7.2-12.15A7.2 7.2 0 0 0 12 2.65a7.2 7.2 0 0 0-7.2 7.2C4.8 14.95 12 22 12 22z"/>
-            <circle cx="12" cy="9.7" r="2.35" fill="#fcecdd"/>
-          </svg>
-        </span>
-        <div class="venue-text">
-          <h2>Igreja Nossa Senhora do Carmo</h2>
-          <p class="city">Pirenópolis – GO</p>
-        </div>
-      </div>
-
-      <a class="map"
-         href="https://www.google.com/maps/search/?api=1&amp;query=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO"
-         target="_blank"
-         rel="noopener noreferrer">Ver no mapa</a>
-
-      <button type="button" class="rsvp-open" aria-haspopup="dialog" aria-controls="rsvp-dialog">Confirmar presença</button>
-
-      <div class="flourish" aria-hidden="true">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg>
-      </div>
-
-      <p class="close">Será uma honra compartilhar este momento tão especial com você!</p>
-
-      <div class="rings">
-        <img src="rings.webp" alt="Alianças de ouro" width="330" height="158">
-      </div>
-    </div>
-  <div class="plane-layer" aria-hidden="true">
+    <div class="plane-layer" aria-hidden="true">
       <span class="plane-fly">
         <span class="plane-rot">
-          <svg viewBox="0 0 95 66" xmlns="http://www.w3.org/2000/svg" focusable="false">
-            <path fill="#b57c3b" d="M87.2 7.6 80.5 12 70 18.6 60 26.5 59.2 35 60.5 44 59.4 54 59.4 65 53.8 62.5 51 52 47.5 40.5 40 37.8 24 45.5 15.8 51 15.6 57.2 13.5 62 10.8 58.5 10 53.5 5 52.4 1.6 45.4 8 46.2 20 43 31 34.5 39.2 29 26 16.5 20.5 11.8 16.5 6.5 22 7.8 35.5 12.6 46 16.6 54 19.4 67 13.2 77.2 6.6 82.5 5.6Z"/>
-          </svg>
+          <img src="plane-cut.webp" alt="" width="114" height="80">
         </span>
       </span>
     </div>
@@ -1129,8 +870,8 @@
   </div>
 
   <noscript><style>
-    .monogram .glyph path { fill: var(--gold); stroke: none; }
-    .monogram .heart svg { opacity: 1; }
+    .kj-pen path { stroke-opacity: 1; stroke-dashoffset: 0; }
+    .kj-rest, .kj-heart { opacity: 1; }
     html { /* show invite without JS */ }
     .env-root { display: none !important; }
     html.is-sealed .invite { visibility: visible !important; }
@@ -1156,7 +897,7 @@
         var dx = ir.left - originX;
         var dy = ir.bottom - originY;
         var travel = Math.atan2(originY - ir.bottom, originX - ir.left) * 180 / Math.PI;
-        var restNose = Math.atan2(7.6 - 66 * 0.55, 87.2 - 95 * 0.5) * 180 / Math.PI;
+        var restNose = Math.atan2(7 - 80 * 0.55, 106 - 114 * 0.5) * 180 / Math.PI;
         var flyRot = travel - restNose;
         plane.style.setProperty("--fly-x", dx + "px");
         plane.style.setProperty("--fly-y", dy + "px");
@@ -1173,7 +914,7 @@
             rot.style.animation = "none";
             rot.style.transform = "rotate(" + (t >= 1 ? 0 : flyRot) + "deg)";
           }
-          var svg = plane.querySelector("svg");
+          var svg = plane.querySelector("img");
           if (svg) svg.style.animation = "none";
           var maple = document.querySelector(".maple");
           if (maple) {
