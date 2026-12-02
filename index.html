@@ -699,6 +699,56 @@
       .env-layer, .env-open { width: 360px; top: calc(50% - 24px); }
       .env-hint { font-size: 1.2rem; }
     }
+
+    /* —— TEST: monogram draws itself as a gold line, then fills; heart pulses —— */
+    .monogram .letter { line-height: 0; }
+    .monogram .glyph { display: block; overflow: visible; }
+    .monogram .glyph path {
+      fill: transparent;
+      stroke: var(--gold);
+      stroke-width: 12;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      stroke-opacity: 0;
+    }
+    .monogram .heart svg { opacity: 0; transform-origin: 50% 55%; }
+
+    html.is-open .letter-k .glyph path {
+      animation:
+        glyph-draw 1.7s cubic-bezier(0.45, 0.05, 0.3, 1) 0s forwards,
+        glyph-fill 0.8s ease 1.45s forwards;
+    }
+    html.is-open .letter-j .glyph path {
+      animation:
+        glyph-draw 1.7s cubic-bezier(0.45, 0.05, 0.3, 1) 0.9s forwards,
+        glyph-fill 0.8s ease 2.35s forwards;
+    }
+    html.is-open .monogram .heart svg {
+      animation:
+        heart-in 0.6s ease 1.4s forwards,
+        heart-pulse 2.2s ease-in-out 2.1s infinite;
+    }
+
+    @keyframes glyph-draw {
+      0%   { stroke-dashoffset: 1; stroke-opacity: 1; }
+      100% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    }
+    @keyframes glyph-fill {
+      from { fill: transparent; stroke-dashoffset: 0; stroke-opacity: 1; }
+      to   { fill: var(--gold); stroke-dashoffset: 0; stroke-opacity: 0; }
+    }
+    @keyframes heart-in { to { opacity: 1; } }
+    @keyframes heart-pulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.14); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .monogram .glyph path { fill: var(--gold); stroke: none; animation: none !important; }
+      .monogram .heart svg { opacity: 1; animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -749,11 +799,11 @@
     <div class="content">
       <div class="title-block">
       <p class="monogram" aria-label="K e J">
-        <span class="letter">K</span>
+        <span class="letter letter-k"><svg class="glyph" viewBox="0 -635 1213 820" style="width:1.2130em;height:0.820em" aria-hidden="true" focusable="false"><path pathLength="1" d="M1230 185Q1160 185 1094.5 141.5Q1029 98 983 -3Q963 -48 950.5 -94Q938 -140 932 -180Q926 -220 926 -246Q926 -278 933 -282Q952 -280 996.5 -298Q1041 -316 1102.5 -351Q1164 -386 1235.5 -435.5Q1307 -485 1379.5 -547Q1452 -609 1519 -681Q1586 -753 1637 -832Q1644 -843 1648 -848Q1652 -853 1656 -853Q1661 -853 1665 -848.5Q1669 -844 1669 -839Q1669 -831 1662 -820Q1614 -740 1548.5 -663.5Q1483 -587 1409 -520Q1335 -453 1260 -399Q1185 -345 1117 -309Q1049 -273 997 -260Q994 -262 994 -250Q994 -233 1001 -195.5Q1008 -158 1022.5 -110.5Q1037 -63 1058 -14Q1096 75 1147.5 108.5Q1199 142 1254 142Q1289 142 1326 128Q1363 114 1394 89.5Q1425 65 1442 32Q1448 22 1451 22Q1458 22 1458 30Q1458 33 1456.5 36.5Q1455 40 1450 51Q1436 79 1403.5 110.5Q1371 142 1326.5 163.5Q1282 185 1230 185ZM381 172Q313 172 249.5 153.5Q186 135 135.5 99Q85 63 55.5 11Q26 -41 26 -107Q26 -155 40.5 -192.5Q55 -230 76.5 -255Q98 -280 119.5 -293Q141 -306 155 -306Q165 -306 165 -300Q165 -295 160 -292Q137 -280 113 -257Q89 -234 73 -197Q57 -160 57 -105Q57 -45 82.5 -2.5Q108 40 149.5 67Q191 94 239 106.5Q287 119 331 119Q429 119 514 81Q599 43 669.5 -20.5Q740 -84 794 -162Q848 -240 883 -320Q896 -349 914 -389.5Q932 -430 953 -476Q974 -522 994 -566Q1014 -610 1030.5 -645.5Q1047 -681 1057 -700Q990 -692 912.5 -685.5Q835 -679 765 -659Q687 -637 637.5 -595Q588 -553 564.5 -504Q541 -455 541 -412Q541 -360 567 -326.5Q593 -293 642 -293Q679 -293 708 -314.5Q737 -336 754 -370.5Q771 -405 771 -444Q771 -460 768 -471Q765 -482 765 -488Q765 -495 770 -495Q777 -495 783 -483Q793 -460 793 -438Q793 -391 770 -353.5Q747 -316 711 -294Q675 -272 635 -272Q588 -272 553.5 -294.5Q519 -317 500 -354Q481 -391 481 -434Q481 -483 508 -533.5Q535 -584 595 -625.5Q655 -667 753 -689Q835 -707 920 -712.5Q1005 -718 1070 -724Q1105 -778 1127 -792.5Q1149 -807 1167 -807Q1185 -807 1195.5 -797Q1206 -787 1206 -773Q1206 -753 1178.5 -730.5Q1151 -708 1086 -701Q1054 -642 1027 -569.5Q1000 -497 973 -418Q946 -339 914 -261Q860 -131 786 -33.5Q712 64 612 118Q512 172 381 172ZM1105 -726Q1130 -728 1153 -740.5Q1176 -753 1176 -768Q1176 -778 1166 -778Q1157 -778 1141 -766.5Q1125 -755 1105 -726Z"/></svg></span>
         <span class="heart" aria-hidden="true">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg>
         </span>
-        <span class="letter">J</span>
+        <span class="letter letter-j"><svg class="glyph" viewBox="0 -635 982 820" style="width:0.9820em;height:0.820em" aria-hidden="true" focusable="false"><path pathLength="1" d="M277 382Q182 382 105.5 350Q29 318 -15.5 257Q-60 196 -60 110Q-60 30 -29 -21.5Q2 -73 39 -99Q60 -114 78 -120.5Q96 -127 102 -127Q108 -127 108 -122Q108 -117 103 -114Q51 -83 23.5 -26Q-4 31 -4 99Q-4 177 32 234.5Q68 292 132 323Q196 354 280 354Q422 354 551 242Q680 130 800 -70Q845 -147 885 -229Q925 -311 961 -391Q997 -469 1029.5 -531.5Q1062 -594 1086.5 -637Q1111 -680 1122 -697Q869 -663 730.5 -589Q592 -515 592 -399Q592 -339 623 -309.5Q654 -280 694 -280Q733 -280 772.5 -305Q812 -330 838.5 -374.5Q865 -419 865 -478Q865 -507 847 -525Q847 -535 857 -535Q869 -535 878.5 -517Q888 -499 888 -472Q888 -405 856.5 -356.5Q825 -308 776.5 -282Q728 -256 677 -256Q638 -256 603 -273Q568 -290 545.5 -325Q523 -360 523 -412Q523 -480 568.5 -530.5Q614 -581 696.5 -617Q779 -653 891.5 -679Q1004 -705 1139 -724Q1167 -763 1190.5 -785Q1214 -807 1242 -807Q1258 -807 1267.5 -799Q1277 -791 1277 -775Q1277 -752 1258 -737.5Q1239 -723 1210 -714.5Q1181 -706 1152 -701Q1115 -637 1087.5 -569.5Q1060 -502 1036.5 -431.5Q1013 -361 986.5 -287.5Q960 -214 924 -137Q849 22 751 138.5Q653 255 534 318.5Q415 382 277 382ZM1170 -726Q1211 -733 1225 -743.5Q1239 -754 1239 -763Q1239 -775 1227 -775Q1216 -775 1200.5 -758.5Q1185 -742 1170 -726Z"/></svg></span>
       </p>
 
       <h1>Karol &amp; Jean</h1>
@@ -829,6 +879,8 @@
   </main>
   </div>
   <noscript><style>
+    .monogram .glyph path { fill: var(--gold); stroke: none; }
+    .monogram .heart svg { opacity: 1; }
     html { /* show invite without JS */ }
     .env-root { display: none !important; }
     html.is-sealed .invite { visibility: visible !important; }
