@@ -749,6 +749,212 @@
       .monogram .glyph path { fill: var(--gold); stroke: none; animation: none !important; }
       .monogram .heart svg { opacity: 1; animation: none !important; }
     }
+
+    /* —— TEST RSVP (test-rsvp.html only) —— */
+    .rsvp-open {
+      appearance: none;
+      -webkit-appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0.2rem auto 0.05rem;
+      padding: 0.38rem 1.2rem 0.42rem;
+      border: 1px solid var(--gold);
+      background: transparent;
+      color: var(--gold-deep);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.02rem;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .rsvp-open:hover,
+    .rsvp-open:focus-visible {
+      background: var(--gold);
+      color: var(--cream);
+      outline: none;
+    }
+    .rsvp-root {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+    .rsvp-root.is-on {
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+    }
+    .rsvp-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(74, 52, 32, 0.38);
+    }
+    .rsvp-panel {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 26.5rem);
+      max-height: min(92dvh, 40rem);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(255,255,255,0.45), transparent 46%),
+        var(--cream);
+      color: var(--ink);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -8px 40px rgba(80, 45, 15, 0.18);
+      padding: 1.15rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom));
+      transform: translateY(18px);
+      transition: transform 0.42s cubic-bezier(0.22, 0.65, 0.2, 1);
+    }
+    .rsvp-root.is-on .rsvp-panel { transform: translateY(0); }
+    @media (min-width: 600px) {
+      .rsvp-root { align-items: center; }
+      .rsvp-panel {
+        border-radius: 16px;
+        transform: translateY(12px);
+        box-shadow: 0 18px 50px rgba(80, 45, 15, 0.22);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rsvp-root, .rsvp-panel { transition: none !important; }
+      .rsvp-root .rsvp-panel { transform: none !important; }
+    }
+    .rsvp-kicker {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.15rem;
+      line-height: 1;
+      color: var(--gold);
+      text-align: center;
+    }
+    .rsvp-lead {
+      text-align: center;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      margin: 0.15rem 0 0.85rem;
+    }
+    .rsvp-close-x {
+      appearance: none;
+      -webkit-appearance: none;
+      position: absolute;
+      top: 0.7rem;
+      right: 0.7rem;
+      width: 2.1rem;
+      height: 2.1rem;
+      border: 0;
+      background: transparent;
+      color: var(--gold-deep);
+      font: 600 1.35rem/1 "Cormorant Garamond", serif;
+      cursor: pointer;
+      border-radius: 50%;
+      outline: none;
+    }
+    .rsvp-close-x:focus-visible {
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+    .rsvp-form label,
+    .rsvp-label {
+      display: block;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 0.98rem;
+      color: var(--ink);
+      margin: 0.7rem 0 0.28rem;
+    }
+    .rsvp-form input[type="text"],
+    .rsvp-form input[type="tel"],
+    .rsvp-form input[type="number"],
+    .rsvp-form textarea {
+      width: 100%;
+      border: 1px solid rgba(166, 124, 40, 0.45);
+      background: rgba(255,255,255,0.45);
+      color: var(--ink);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1.08rem;
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      outline: none;
+    }
+    .rsvp-form input:focus,
+    .rsvp-form textarea:focus { border-color: var(--gold); }
+    .rsvp-form textarea { min-height: 4.2rem; resize: vertical; }
+    .rsvp-opt { font-weight: 500; color: var(--ink-soft); font-style: italic; }
+    .rsvp-choice { display: flex; gap: 0.5rem; }
+    .rsvp-choice label {
+      flex: 1;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.48rem 0.4rem 0.52rem;
+      border: 1px solid rgba(166, 124, 40, 0.45);
+      border-radius: 999px;
+      cursor: pointer;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--gold-deep);
+    }
+    .rsvp-choice input { position: absolute; opacity: 0; pointer-events: none; }
+    .rsvp-choice label:has(input:checked),
+    .rsvp-choice label.is-on {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--cream);
+    }
+    .rsvp-people.is-off { display: none; }
+    .rsvp-hp { position: absolute; left: -9999px; height: 0; overflow: hidden; }
+    .rsvp-error {
+      min-height: 1.2em;
+      margin: 0.45rem 0 0;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: #8a3a28;
+    }
+    .rsvp-submit {
+      appearance: none;
+      display: block;
+      width: 100%;
+      margin-top: 0.85rem;
+      padding: 0.62rem 1rem 0.68rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--gold);
+      color: var(--cream);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+    .rsvp-submit:disabled { opacity: 0.6; cursor: default; }
+    .rsvp-success { display: none; text-align: center; padding: 3.2rem 0.6rem 3.4rem; }
+    .rsvp-root.is-thanks .rsvp-form { display: none; }
+    .rsvp-root.is-thanks .rsvp-success { display: block; }
+    .rsvp-success h3 {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.4rem;
+      font-weight: 400;
+      color: var(--gold);
+      line-height: 1.1;
+      margin-bottom: 0.45rem;
+      outline: none;
+    }
+    .rsvp-success p { font-style: italic; font-size: 1.12rem; color: var(--ink); }
+    @media (max-width: 599px) {
+      .rsvp-open { font-size: 0.98rem; padding: 0.32rem 1.05rem 0.36rem; }
+    }
   </style>
 </head>
 <body>
@@ -857,6 +1063,8 @@
          target="_blank"
          rel="noopener noreferrer">Ver no mapa</a>
 
+      <button type="button" class="rsvp-open" aria-haspopup="dialog" aria-controls="rsvp-dialog">Confirmar presença</button>
+
       <div class="flourish" aria-hidden="true">
         <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg>
       </div>
@@ -878,6 +1086,48 @@
     </div>
   </main>
   </div>
+
+  <!-- TEST RSVP modal. Backend: set RSVP_ENDPOINT in the script below to the Apps Script /exec URL. -->
+  <div class="rsvp-root" id="rsvp-dialog" role="dialog" aria-modal="true" aria-labelledby="rsvp-title" hidden>
+    <div class="rsvp-backdrop" data-rsvp-close="1"></div>
+    <div class="rsvp-panel">
+      <button type="button" class="rsvp-close-x" data-rsvp-close="1" aria-label="Fechar">&times;</button>
+      <form class="rsvp-form" id="rsvp-form" novalidate>
+        <h2 class="rsvp-kicker" id="rsvp-title">Confirmar presença</h2>
+        <p class="rsvp-lead">Ficaremos felizes em receber a sua resposta.</p>
+
+        <label for="rsvp-nome">Nome completo</label>
+        <input id="rsvp-nome" name="nome" type="text" autocomplete="name" required maxlength="120">
+
+        <p class="rsvp-label" id="rsvp-vai-label">Vai comparecer?</p>
+        <div class="rsvp-choice" role="radiogroup" aria-labelledby="rsvp-vai-label">
+          <label class="is-on"><input type="radio" name="comparecer" value="sim" checked> Sim</label>
+          <label><input type="radio" name="comparecer" value="nao"> Não</label>
+        </div>
+
+        <div class="rsvp-people" id="rsvp-people">
+          <label for="rsvp-pessoas">Número de pessoas <span class="rsvp-opt">(incluindo você)</span></label>
+          <input id="rsvp-pessoas" name="pessoas" type="number" inputmode="numeric" min="1" max="20" step="1" value="1">
+        </div>
+
+        <label for="rsvp-contato">Telefone ou e-mail <span class="rsvp-opt">(opcional)</span></label>
+        <input id="rsvp-contato" name="contato" type="text" autocomplete="email" maxlength="120" inputmode="email">
+
+        <label for="rsvp-msg">Mensagem aos noivos <span class="rsvp-opt">(opcional)</span></label>
+        <textarea id="rsvp-msg" name="mensagem" maxlength="600"></textarea>
+
+        <p class="rsvp-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+
+        <p class="rsvp-error" id="rsvp-error" role="alert"></p>
+        <button type="submit" class="rsvp-submit">Enviar</button>
+      </form>
+      <div class="rsvp-success" id="rsvp-success">
+        <h3 id="rsvp-thanks-title">Obrigado! Presença confirmada</h3>
+        <p id="rsvp-thanks-body">Mal podemos esperar para celebrar com você.</p>
+      </div>
+    </div>
+  </div>
+
   <noscript><style>
     .monogram .glyph path { fill: var(--gold); stroke: none; }
     .monogram .heart svg { opacity: 1; }
@@ -1112,13 +1362,123 @@
         return Promise.race([Promise.all(jobs), cap]);
       }
 
+
+      /* —— TEST RSVP ——
+         PLACEHOLDER ENDPOINT: cole aqui a URL de implantação do Apps Script (termina em /exec).
+         Enquanto estiver vazio, o envio mostra um erro amigável — o formulário está completo,
+         mas as respostas ainda não têm para onde ir. */
+      var RSVP_ENDPOINT = "https://script.google.com/macros/s/AKfycbwQcEt5laNfTfShRab_dZ8UpceDVch0PeDS0EHMZrKwIOt6QzCoMGPyRnXQZST6rKLo/exec";
+      var rsvpRoot = document.querySelector(".rsvp-root");
+      var rsvpForm = document.getElementById("rsvp-form");
+      var rsvpBtn = document.querySelector(".rsvp-open");
+      var rsvpError = document.getElementById("rsvp-error");
+      var rsvpPeople = document.getElementById("rsvp-people");
+
+      function rsvpOpen() {
+        if (!rsvpRoot) return;
+        rsvpRoot.hidden = false;
+        rsvpRoot.classList.add("is-on");
+        var nome = document.getElementById("rsvp-nome");
+        requestAnimationFrame(function () { if (nome) nome.focus(); });
+      }
+      function rsvpClose() {
+        if (!rsvpRoot) return;
+        rsvpRoot.classList.remove("is-on");
+        setTimeout(function () {
+          if (!rsvpRoot.classList.contains("is-on")) rsvpRoot.hidden = true;
+        }, 400);
+        if (rsvpBtn) rsvpBtn.focus();
+      }
+      function rsvpThanks(attending) {
+        rsvpRoot.classList.add("is-thanks");
+        var title = document.getElementById("rsvp-thanks-title");
+        var body = document.getElementById("rsvp-thanks-body");
+        if (attending) {
+          title.textContent = "Obrigado! Presença confirmada";
+          body.textContent = "Mal podemos esperar para celebrar com você.";
+        } else {
+          title.textContent = "Obrigado! Recebemos a sua resposta";
+          body.textContent = "Sentiremos a sua falta neste dia tão especial.";
+        }
+        if (title) { title.setAttribute("tabindex", "-1"); title.focus(); }
+      }
+      function syncChoice() {
+        var vai = (rsvpForm.comparecer.value === "sim");
+        rsvpRoot.querySelectorAll(".rsvp-choice label").forEach(function (lab) {
+          lab.classList.toggle("is-on", lab.querySelector("input").checked);
+        });
+        rsvpPeople.classList.toggle("is-off", !vai);
+        document.getElementById("rsvp-pessoas").required = vai;
+      }
+      if (rsvpBtn) rsvpBtn.addEventListener("click", rsvpOpen);
+      if (rsvpRoot) {
+        rsvpRoot.addEventListener("click", function (e) {
+          if (e.target && e.target.getAttribute("data-rsvp-close")) rsvpClose();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && rsvpRoot.classList.contains("is-on")) rsvpClose();
+        });
+      }
+      if (rsvpForm) {
+        rsvpForm.addEventListener("change", syncChoice);
+        rsvpForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          rsvpError.textContent = "";
+          var nome = (rsvpForm.nome.value || "").trim();
+          if (!nome) {
+            rsvpError.textContent = "Por favor, escreva o seu nome completo.";
+            rsvpForm.nome.focus();
+            return;
+          }
+          var vai = rsvpForm.comparecer.value === "sim";
+          var pessoas = vai ? Math.max(1, parseInt(rsvpForm.pessoas.value, 10) || 1) : "";
+          if (rsvpForm.website && rsvpForm.website.value) return;
+          var payload = {
+            nome: nome,
+            comparecer: vai ? "sim" : "nao",
+            pessoas: pessoas,
+            contato: (rsvpForm.contato.value || "").trim(),
+            mensagem: (rsvpForm.mensagem.value || "").trim()
+          };
+          var submit = rsvpForm.querySelector(".rsvp-submit");
+          submit.disabled = true;
+          submit.textContent = "Enviando…";
+          if (!RSVP_ENDPOINT) {
+            rsvpError.textContent = "Não foi possível enviar agora. Por favor, tente novamente.";
+            submit.disabled = false;
+            submit.textContent = "Enviar";
+            return;
+          }
+          fetch(RSVP_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          }).then(function (res) { return res.json(); }).then(function (data) {
+            if (!data || !data.ok) throw new Error("bad");
+            rsvpThanks(vai);
+          }).catch(function () {
+            rsvpError.textContent = "Não foi possível enviar agora. Por favor, tente novamente.";
+            submit.disabled = false;
+            submit.textContent = "Enviar";
+          });
+        });
+      }
+
       function init() {
         var p = new URLSearchParams(location.search);
-        if (shot === "env-open" || shot === "final" || shot === "mid") {
+        if (shot === "env-open" || shot === "final" || shot === "mid" || shot === "rsvp" || shot === "rsvp-form" || shot === "rsvp-success") {
           opened = true;
           html.classList.remove("is-sealed");
           html.classList.add("is-open");
           if (envBtn) envBtn.disabled = true;
+          if (shot === "rsvp-form" || shot === "rsvp-success") {
+            var mapleShot = document.querySelector(".maple");
+            if (mapleShot) mapleShot.style.animation = "none";
+            if (plane) { plane.style.animation = "none"; plane.style.opacity = "0"; }
+            rsvpOpen();
+            if (shot === "rsvp-success") rsvpThanks(true);
+            return;
+          }
           requestAnimationFrame(function () { startPlane(); });
           return;
         }
