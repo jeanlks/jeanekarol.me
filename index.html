@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="is-sealed">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,6 +10,8 @@
   <link rel="canonical" href="https://jeanekarol.me/">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preload" as="image" href="env-paper.webp" type="image/webp">
+  <link rel="preload" as="image" href="env-seal.webp" type="image/webp">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
@@ -461,9 +463,473 @@
       .monogram { font-size: 4rem; }
       h1 { font-size: 2.4rem; }
     }
+
+    /* —— Envelope reveal —— */
+    html.is-sealed,
+    html.is-opening,
+    html.is-sealed body,
+    html.is-opening body {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    html.is-sealed .invite,
+    html.is-opening .invite {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    html.is-opening .invite {
+      animation: invite-reveal 0.7s 1.85s ease forwards;
+    }
+
+    html.is-open .invite {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    html.is-sealed .maple,
+    html.is-opening .maple {
+      animation: none;
+    }
+
+    html.is-open .maple {
+      animation: maple-pulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes invite-reveal {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .env-stage {
+      --env-paper: url("env-paper.webp");
+      --env-lining: url("env-lining.webp");
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 50% 38%, #f0dfc8 0%, var(--page) 70%);
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html.is-open .env-stage {
+      display: none;
+    }
+
+    html.is-opening .env-stage {
+      animation: stage-fade 0.75s 1.75s forwards;
+    }
+
+    @keyframes stage-fade {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    .env-open {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font: inherit;
+      color: inherit;
+      width: min(84vw, 340px);
+    }
+
+    .env-open:focus { outline: none; }
+    .env-open:focus-visible .env-3d {
+      box-shadow:
+        0 0 0 3px var(--cream),
+        0 0 0 5px var(--gold);
+    }
+
+    .env-3d {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 340 / 224;
+      perspective: 1100px;
+      perspective-origin: 50% 20%;
+      transform-style: preserve-3d;
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 2px 2px 6px 6px;
+      background: var(--env-paper) top center / 100% 100% no-repeat;
+      box-shadow:
+        0 1px 1px rgba(80, 45, 15, 0.10),
+        0 4px 8px rgba(80, 45, 15, 0.10),
+        0 14px 28px rgba(80, 45, 15, 0.14),
+        0 28px 48px rgba(80, 45, 15, 0.10);
+      z-index: 1;
+    }
+
+    .env-back::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255, 252, 245, 0.22), transparent 42%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 -1px 0 rgba(80, 45, 15, 0.12),
+        inset 1px 0 0 rgba(255, 255, 255, 0.16),
+        inset -1px 0 0 rgba(80, 45, 15, 0.08);
+      pointer-events: none;
+    }
+
+    .env-letter-well {
+      position: absolute;
+      left: 5%;
+      right: 5%;
+      bottom: 7%;
+      top: -78%;
+      overflow: hidden;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .env-letter {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 118%;
+      background:
+        linear-gradient(180deg, rgba(255, 252, 245, 0.28), transparent 32%),
+        var(--env-paper) center / cover no-repeat;
+      border-radius: 2px;
+      box-shadow:
+        0 1px 2px rgba(80, 45, 15, 0.10),
+        0 3px 10px rgba(80, 45, 15, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 14%;
+      transform: translateY(58%);
+      color: var(--gold);
+    }
+
+    html.is-opening .env-letter {
+      animation: letter-up 0.95s 0.7s cubic-bezier(0.22, 0.65, 0.2, 1) forwards;
+    }
+
+    @keyframes letter-up {
+      from { transform: translateY(58%); }
+      to   { transform: translateY(-8%); }
+    }
+
+    .env-letter-mono {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.85rem, 9vw, 2.35rem);
+      line-height: 0.85;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.06em;
+    }
+
+    .env-letter-mono .heart {
+      width: 0.34em;
+      margin-top: 0.18em;
+      display: inline-flex;
+    }
+
+    .env-letter-mono .heart svg { width: 100%; height: auto; fill: var(--gold); }
+
+    .env-letter-names {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.05rem, 5vw, 1.35rem);
+      margin-top: 0.1em;
+      line-height: 1;
+    }
+
+    .env-letter-date {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-deep);
+      margin-top: 0.45em;
+      opacity: 0.85;
+    }
+
+    .env-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 0 0 6px 6px;
+      background: var(--env-paper) top center / 100% 100% no-repeat;
+    }
+
+    .env-front::before {
+      /* folded-paper ridge along the V: highlight + soft shadow */
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom right, transparent 47.0%, rgba(255, 250, 240, 0.26) 49.0%, transparent 50.8%),
+        linear-gradient(to bottom left,  transparent 47.0%, rgba(255, 250, 240, 0.26) 49.0%, transparent 50.8%),
+        linear-gradient(to bottom right, transparent 48.6%, rgba(70, 40, 15, 0.10) 50.4%, rgba(70, 40, 15, 0.03) 54.5%, transparent 59%),
+        linear-gradient(to bottom left,  transparent 48.6%, rgba(70, 40, 15, 0.10) 50.4%, rgba(70, 40, 15, 0.03) 54.5%, transparent 59%);
+      pointer-events: none;
+    }
+
+    .env-front::after {
+      /* pocket depth under the V opening and along the sides */
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(80, 45, 15, 0.10), transparent 22%),
+        linear-gradient(to top, rgba(80, 45, 15, 0.07), transparent 14%);
+      box-shadow:
+        inset 0 -5px 10px rgba(80, 45, 15, 0.06);
+      pointer-events: none;
+    }
+
+    .env-flap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 48%;
+      z-index: 4;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      transform: rotateX(0deg);
+    }
+
+    html.is-opening .env-flap {
+      animation: flap-open 0.9s 0.28s cubic-bezier(0.4, 0.05, 0.2, 1) forwards;
+    }
+
+    @keyframes flap-open {
+      0%   { transform: rotateX(0deg); z-index: 5; }
+      45%  { transform: rotateX(-90deg); z-index: 5; }
+      50%  { transform: rotateX(-100deg); z-index: 1; }
+      100% { transform: rotateX(-180deg); z-index: 1; }
+    }
+
+    .env-flap-face,
+    .env-flap-lining {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .env-flap-face {
+      /* same paper, scaled so fibers line up with the body */
+      background: var(--env-paper) top center / 100% calc(100% / 0.48) no-repeat;
+    }
+
+    .env-flap-face::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 10px;
+      background: linear-gradient(180deg, rgba(80, 45, 15, 0.12), transparent);
+      pointer-events: none;
+    }
+
+    .env-flap-face::after {
+      /* soft thickness along the two sloping edges */
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to bottom right, transparent 62%, rgba(80, 45, 15, 0.045) 90%, rgba(80, 45, 15, 0.09) 100%),
+        linear-gradient(to bottom left,  transparent 62%, rgba(80, 45, 15, 0.045) 90%, rgba(80, 45, 15, 0.09) 100%),
+        linear-gradient(180deg, rgba(255, 252, 245, 0.16), transparent 40%);
+      pointer-events: none;
+    }
+
+    .env-flap-lining {
+      background:
+        linear-gradient(180deg, rgba(255, 230, 160, 0.22), rgba(80, 45, 15, 0.14) 100%),
+        var(--env-lining) center / cover no-repeat;
+      transform: rotateX(180deg);
+    }
+
+    .env-seal {
+      position: absolute;
+      left: 50%;
+      top: 51%;
+      width: 5.45rem;
+      height: auto;
+      margin: 0;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      line-height: 0;
+      filter:
+        drop-shadow(0 1px 1px rgba(50, 16, 12, 0.25))
+        drop-shadow(0 3px 4px rgba(50, 16, 12, 0.28))
+        drop-shadow(0 8px 14px rgba(50, 16, 12, 0.18));
+      animation: seal-glow 2.4s ease-in-out infinite;
+    }
+
+    .env-seal img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    @keyframes seal-glow {
+      0%, 100% {
+        filter:
+          drop-shadow(0 1px 1px rgba(50, 16, 12, 0.25))
+          drop-shadow(0 3px 4px rgba(50, 16, 12, 0.28))
+          drop-shadow(0 8px 14px rgba(50, 16, 12, 0.18))
+          brightness(1);
+      }
+      50% {
+        filter:
+          drop-shadow(0 1px 1px rgba(50, 16, 12, 0.25))
+          drop-shadow(0 3px 4px rgba(50, 16, 12, 0.28))
+          drop-shadow(0 8px 14px rgba(50, 16, 12, 0.18))
+          brightness(1.06);
+      }
+    }
+
+    html.is-opening .env-seal {
+      animation: seal-break 0.48s ease forwards;
+    }
+
+    @keyframes seal-break {
+      0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      45%  { opacity: 0.65; transform: translate(-50%, -42%) scale(1.12) rotate(-10deg); }
+      100% { opacity: 0; transform: translate(-50%, -30%) scale(0.55) rotate(-16deg); }
+    }
+
+    .env-hint {
+      margin-top: 1.35rem;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1.12rem;
+      color: var(--gold-deep);
+      letter-spacing: 0.04em;
+      animation: hint-pulse 2.2s ease-in-out infinite;
+    }
+
+    @keyframes hint-pulse {
+      0%, 100% { opacity: 0.62; transform: translateY(0); }
+      50%      { opacity: 1; transform: translateY(-3px); }
+    }
+
+    html.is-opening .env-hint {
+      animation: fade-out 0.3s ease forwards;
+    }
+
+    @keyframes fade-out {
+      to { opacity: 0; }
+    }
+
+    /* Frozen mid-animation frame for screenshots */
+    html.is-shot-mid .env-flap {
+      animation: none !important;
+      transition: none !important;
+      transform: rotateX(-158deg);
+      z-index: 1;
+    }
+
+    html.is-shot-mid .env-seal {
+      animation: none !important;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    html.is-shot-mid .env-letter {
+      animation: none !important;
+      transform: translateY(12%);
+    }
+
+    html.is-shot-mid .env-hint {
+      animation: none !important;
+      opacity: 0;
+    }
+
+    html.is-shot-mid .env-stage {
+      animation: none !important;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    html.is-shot-mid .invite {
+      animation: none !important;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .env-seal,
+      .env-hint {
+        animation: none !important;
+      }
+      html.is-opening .env-flap {
+        transition: none !important;
+      }
+      html.is-opening .env-seal,
+      html.is-opening .env-letter,
+      html.is-opening .env-hint,
+      html.is-opening .env-stage,
+      html.is-opening .invite {
+        animation: none !important;
+      }
+      html.is-open .maple {
+        animation: none !important;
+        transform: none;
+      }
+    }
+
+    @media (min-width: 600px) {
+      .env-open { width: 360px; }
+      .env-hint { font-size: 1.2rem; }
+    }
   </style>
 </head>
 <body>
+  <div class="env-stage">
+    <button type="button" class="env-open" aria-label="Toque para abrir o convite">
+      <span class="env-3d">
+        <span class="env-back"></span>
+        <span class="env-letter-well">
+          <span class="env-letter">
+            <span class="env-letter-mono">
+              <span>K</span>
+              <span class="heart" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.2-4.35-9.15-8.4C.9 9.9 1.35 6.15 4.2 4.65 6.15 3.6 8.4 4.2 9.9 6.15L12 8.7l2.1-2.55c1.5-1.95 3.75-2.55 5.7-1.5 2.85 1.5 3.3 5.25 1.35 7.95C18.2 16.65 12 21 12 21z"/></svg></span>
+              <span>J</span>
+            </span>
+            <span class="env-letter-names">Karol &amp; Jean</span>
+            <span class="env-letter-date">13.02.2028</span>
+          </span>
+        </span>
+        <span class="env-front"></span>
+        <span class="env-flap">
+          <span class="env-flap-face"></span>
+          <span class="env-flap-lining"></span>
+        </span>
+        <span class="env-seal" aria-hidden="true">
+          <img src="env-seal.webp" alt="" width="375" height="400">
+        </span>
+      </span>
+      <span class="env-hint">Toque para abrir</span>
+    </button>
+  </div>
   <main class="invite">
     <div class="art floral-tl">
       <img src="floral-tl.webp" alt="" width="340" height="410">
@@ -560,14 +1026,24 @@
       </span>
     </div>
   </main>
-  <noscript><style>.plane-fly{opacity:1}</style></noscript>
+  <noscript><style>
+    html { /* show invite without JS */ }
+    .env-stage { display: none !important; }
+    .invite { opacity: 1 !important; pointer-events: auto !important; }
+    .plane-fly { opacity: 1; }
+    .maple { animation: maple-pulse 2.5s ease-in-out infinite; }
+  </style></noscript>
   <script>
     (function () {
+      var html = document.documentElement;
       var plane = document.querySelector(".plane-fly");
-      if (!plane) return;
+      var envBtn = document.querySelector(".env-open");
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var shot = new URLSearchParams(location.search).get("shot");
-      function measure() {
+      var opened = false;
+
+      function startPlane() {
+        if (!plane) return;
         var invite = document.querySelector(".invite");
         var ir = invite.getBoundingClientRect();
         var pr = plane.getBoundingClientRect();
@@ -581,7 +1057,7 @@
         plane.style.setProperty("--fly-x", dx + "px");
         plane.style.setProperty("--fly-y", dy + "px");
         plane.style.setProperty("--fly-rot", flyRot + "deg");
-        if (shot === "mid" || shot === "final") {
+        if (shot === "mid" || shot === "final" || shot === "env-open") {
           var t = shot === "mid" ? 0.5 : 1;
           var x = dx * (1 - t);
           var y = dy * (1 - t);
@@ -601,35 +1077,75 @@
             if (shot === "mid") maple.style.transform = "scale(1.06)";
           }
           plane.classList.add("ready");
-          var m = document.createElement("meta");
-          m.name = "shot-metrics";
-          var el = document.documentElement;
-          var b = document.body;
-          var inv = document.querySelector(".invite");
-          m.content = "doc=" + el.scrollWidth + "x" + el.scrollHeight +
-            " client=" + el.clientWidth + "x" + el.clientHeight +
-            " body=" + b.scrollWidth + "x" + b.scrollHeight +
-            " bodyClient=" + b.clientWidth + "x" + b.clientHeight +
-            " invite=" + inv.scrollWidth + "x" + inv.scrollHeight +
-            " inviteClient=" + inv.clientWidth + "x" + inv.clientHeight +
-            " inner=" + window.innerWidth + "x" + window.innerHeight;
-          document.head.appendChild(m);
+          return;
+        }
+        if (reduce) {
+          plane.classList.add("ready");
           return;
         }
         plane.classList.add("ready");
       }
-      if (reduce && !shot) {
-        plane.classList.add("ready");
-        return;
+
+      function finishOpen() {
+        html.classList.remove("is-opening", "is-sealed", "is-shot-mid");
+        html.classList.add("is-open");
+        var stage = document.querySelector(".env-stage");
+        if (stage) {
+          stage.setAttribute("aria-hidden", "true");
+        }
+        if (envBtn) envBtn.disabled = true;
+        var invite = document.querySelector(".invite");
+        if (invite) {
+          invite.setAttribute("aria-hidden", "false");
+          if (!invite.hasAttribute("tabindex")) invite.setAttribute("tabindex", "-1");
+          try { invite.focus({ preventScroll: true }); } catch (e) {}
+        }
+        requestAnimationFrame(function () { startPlane(); });
       }
+
+      function openEnvelope() {
+        if (opened) return;
+        opened = true;
+        if (reduce) {
+          finishOpen();
+          return;
+        }
+        html.classList.remove("is-sealed");
+        html.classList.add("is-opening");
+        if (envBtn) envBtn.disabled = true;
+        setTimeout(finishOpen, 2500);
+      }
+
+      function init() {
+        if (shot === "env-closed") {
+          return;
+        }
+        if (shot === "env-mid") {
+          html.classList.remove("is-sealed");
+          html.classList.add("is-opening", "is-shot-mid");
+          if (envBtn) envBtn.disabled = true;
+          return;
+        }
+        if (shot === "env-open" || shot === "final" || shot === "mid") {
+          opened = true;
+          html.classList.remove("is-sealed");
+          html.classList.add("is-open");
+          if (envBtn) envBtn.disabled = true;
+          var stage = document.querySelector(".env-stage");
+          if (stage) stage.setAttribute("aria-hidden", "true");
+          requestAnimationFrame(function () { startPlane(); });
+          return;
+        }
+        if (envBtn) envBtn.addEventListener("click", openEnvelope);
+      }
+
       if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", function () {
-          requestAnimationFrame(measure);
-        });
+        document.addEventListener("DOMContentLoaded", init);
       } else {
-        requestAnimationFrame(measure);
+        init();
       }
     })();
   </script>
+
 </body>
 </html>
