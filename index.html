@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Karol &amp; Jean · 13.02.2028</title>
-  <meta name="description" content="Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2028, 16h30, Igreja Nossa Senhora do Carmo, Pirenópolis – GO.">
+  <title>Você recebeu um convite</title>
+  <meta name="description" content="Toque para abrir.">
   <meta name="theme-color" content="#fcecdd">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://jeanekarol.me/">
@@ -18,16 +18,17 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:url" content="https://jeanekarol.me/">
-  <meta property="og:title" content="Karol &amp; Jean · 13.02.2028">
-  <meta property="og:description" content="Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2028, 16h30, Igreja Nossa Senhora do Carmo, Pirenópolis – GO.">
-  <meta property="og:image" content="https://jeanekarol.me/og.jpg">
-  <meta property="og:image:alt" content="Convite de casamento de Karol e Jean, 13 de Fevereiro de 2028">
-  <meta property="og:image:width" content="1024">
-  <meta property="og:image:height" content="1536">
+  <meta property="og:title" content="Você recebeu um convite">
+  <meta property="og:description" content="Toque para abrir.">
+  <meta property="og:image" content="https://jeanekarol.me/og-envelope.jpg?v=20261202">
+  <meta property="og:image:alt" content="Um envelope lacrado">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Karol &amp; Jean · 13.02.2028">
-  <meta name="twitter:description" content="Com imensa alegria, convidamos você para celebrar o nosso casamento!">
-  <meta name="twitter:image" content="https://jeanekarol.me/og.jpg">
+  <meta name="twitter:title" content="Você recebeu um convite">
+  <meta name="twitter:description" content="Toque para abrir.">
+  <meta name="twitter:image" content="https://jeanekarol.me/og-envelope.jpg?v=20261202">
+  <meta name="twitter:image:alt" content="Um envelope lacrado">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -739,6 +740,50 @@
       white-space: nowrap;
       pointer-events: auto;
     }
+
+    /* —— Music: appears after the envelope opens; does not cover the card or RSVP —— */
+    .music-toggle {
+      display: none;
+      position: fixed;
+      top: max(0.7rem, env(safe-area-inset-top));
+      right: max(0.7rem, env(safe-area-inset-right));
+      z-index: 90;
+      width: 2.45rem;
+      height: 2.45rem;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      background: var(--cream);
+      color: var(--gold-deep);
+      box-shadow: 0 2px 10px rgba(80, 45, 15, 0.12);
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    html.is-open .music-toggle { display: flex; }
+    .music-toggle:hover,
+    .music-toggle:focus-visible {
+      background: var(--gold);
+      color: var(--cream);
+      outline: none;
+    }
+    .music-toggle svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      fill: currentColor;
+      display: block;
+    }
+    .music-toggle .icon-off { display: none; }
+    .music-toggle.is-off .icon-on { display: none; }
+    .music-toggle.is-off .icon-off { display: block; }
+    @media (prefers-reduced-motion: reduce) {
+      .music-toggle { transition: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -878,6 +923,16 @@
     .plane-fly { opacity: 1; }
     .maple { animation: maple-pulse 2.5s ease-in-out infinite; }
   </style></noscript>
+
+  <audio id="invite-audio" src="musica.mp3" preload="metadata" loop playsinline></audio>
+  <button type="button" class="music-toggle is-off" aria-label="Tocar a música" aria-pressed="false">
+    <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a3.5 3.5 0 0 0-1.8-3.05v6.1A3.5 3.5 0 0 0 15.5 12zM14 5.23v1.64a6.5 6.5 0 0 1 0 10.26v1.64a8.1 8.1 0 0 0 0-13.54z"/>
+    </svg>
+    <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3c0-.74-.4-1.39-1-1.73v1.17l.96.96c.03-.13.04-.26.04-.4zM16.5 12c0 .94-.27 1.8-.74 2.54l1.15 1.15A6.47 6.47 0 0 0 18 12a6.5 6.5 0 0 0-3-5.47v1.64A4.86 4.86 0 0 1 16.5 12zM4.27 3 3 4.27 7.73 9H4v6h4l5 4v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v1.64a8.07 8.07 0 0 0 3.45-1.76L19.73 21 21 19.73 4.27 3zM14 8.18v.91l-2-2V5l.99.79L14 8.18z"/>
+    </svg>
+  </button>
   <script>
     (function () {
       var html = document.documentElement;
@@ -886,6 +941,84 @@
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       var shot = new URLSearchParams(location.search).get("shot");
       var opened = false;
+
+      var audio = document.getElementById("invite-audio");
+      var musicBtn = document.querySelector(".music-toggle");
+      var musicWanted = false;
+      var musicPausedByHide = false;
+      if (audio) { try { audio.load(); } catch (e) {} }
+
+      function fadeMusicIn() {
+        if (!audio) return;
+        if (reduce) { try { audio.volume = 1; } catch (e) {} return; }
+        try { audio.volume = 0; } catch (e) {}
+        var t0 = performance.now();
+        function step(now) {
+          var t = Math.min(1, (now - t0) / 1500);
+          try { audio.volume = t; } catch (e) {}
+          if (t < 1 && musicWanted && audio && !audio.paused) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function syncMusicBtn() {
+        if (!musicBtn || !audio) return;
+        var on = !audio.paused;
+        musicBtn.classList.toggle("is-off", !on);
+        musicBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        musicBtn.setAttribute("aria-label", on ? "Pausar a música" : "Tocar a música");
+      }
+
+      /* Must be called synchronously inside the envelope tap handler so iOS/Android unlock playback. */
+      function startMusicFromGesture() {
+        if (!audio) return;
+        musicWanted = true;
+        musicPausedByHide = false;
+        var wasPaused = audio.paused;
+        try { audio.loop = true; } catch (e) {}
+        var p = audio.play();
+        if (wasPaused) fadeMusicIn();
+        if (p && p.then) p.then(syncMusicBtn).catch(function () { syncMusicBtn(); });
+        else syncMusicBtn();
+        return p;
+      }
+
+      if (musicBtn) {
+        musicBtn.addEventListener("click", function () {
+          if (!audio) return;
+          if (audio.paused) {
+            musicWanted = true;
+            musicPausedByHide = false;
+            try { if (audio.volume === 0) audio.volume = 1; } catch (e) {}
+            var p = audio.play();
+            syncMusicBtn();
+            if (p && p.then) p.then(syncMusicBtn).catch(function () { syncMusicBtn(); });
+          } else {
+            musicWanted = false;
+            audio.pause();
+            syncMusicBtn();
+          }
+        });
+      }
+      document.addEventListener("visibilitychange", function () {
+        if (!audio) return;
+        if (document.hidden) {
+          if (!audio.paused) {
+            musicPausedByHide = true;
+            audio.pause();
+          }
+        } else if (musicPausedByHide && musicWanted) {
+          musicPausedByHide = false;
+          var p = audio.play();
+          if (p && p.then) p.then(syncMusicBtn).catch(function () { syncMusicBtn(); });
+          else syncMusicBtn();
+        }
+      });
+      if (audio) {
+        audio.addEventListener("play", syncMusicBtn);
+        audio.addEventListener("playing", syncMusicBtn);
+        audio.addEventListener("pause", syncMusicBtn);
+      }
 
       function startPlane() {
         if (!plane) return;
@@ -1066,6 +1199,7 @@
       }
 
       function openEnvelope() {
+        startMusicFromGesture();
         if (opened) return;
         if (!ready) { pendingOpen = true; return; }   // taps during asset decode are queued, not lost
         opened = true;
@@ -1248,6 +1382,9 @@
           prepare(); build();
         });
       }
+
+      window.__inviteAudio = audio;
+      window.__startMusicFromGesture = startMusicFromGesture;
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
