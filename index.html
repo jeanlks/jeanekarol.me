@@ -11,7 +11,8 @@
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preload" as="image" href="env-paper.webp" type="image/webp">
-  <link rel="preload" as="image" href="env-seal.webp" type="image/webp">
+  <link rel="preload" as="image" href="env-seal-sh.webp" type="image/webp">
+  <link rel="preload" as="image" href="env-front.webp" type="image/webp">
 
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
@@ -464,7 +465,9 @@
       h1 { font-size: 2.4rem; }
     }
 
-    /* —— Envelope: one continuous opening (driven by JS timeline) —— */
+    /* —— Envelope: one continuous opening ——
+       Everything that moves is a pre-rendered layer animated with transform/opacity only
+       (Web Animations, compositor-driven). No clip-path / filter / blur / box-shadow animation. */
     html.is-sealed,
     html.is-opening,
     html.is-sealed body,
@@ -473,32 +476,56 @@
       height: 100%;
     }
 
-    /* invite stays hidden until JS has parked it inside the envelope (no flash) */
     html.is-sealed:not(.env-ready) .invite { visibility: hidden; }
 
-    /* the REAL invite becomes the card while sealed/opening */
-    .invite.env-card {
+    /* wrapper = static clip window (its bottom edge rides on the envelope's bottom edge) */
+    .env-clip { display: contents; }
+    .env-clip.on {
+      display: block;
       position: fixed;
+      left: 0;
+      overflow: hidden;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .env-clip.on .invite {
+      position: absolute;
       margin: 0;
       max-width: none;
       min-height: 0;
-      z-index: 40;
       transform-origin: 0 0;
-      pointer-events: none;
-      will-change: transform, clip-path;
-      backface-visibility: hidden;
     }
+
+    .env-card-shadow { display: none; }
+    .env-clip.on .env-card-shadow {
+      display: block;
+      position: absolute;
+      transform-origin: 0 0;
+      border-radius: 2px;
+      box-shadow:
+        0 1px 3px rgba(60, 35, 10, 0.20),
+        0 10px 26px rgba(60, 35, 10, 0.24);
+      opacity: 0;
+    }
+
+    /* promote layers only while the envelope is on screen */
+    html.env-anim .env-clip.on .invite,
+    html.env-anim .env-card-shadow,
+    html.env-anim .env-layer,
+    html.env-anim .env-seal,
+    html.env-anim .env-bg,
+    html.env-anim .env-hint { will-change: transform, opacity; }
+    html.env-anim .env-flap { will-change: transform; }   /* opacity here would flatten the 3D flap */
 
     html.is-sealed .maple,
     html.is-opening .maple { animation: none; }
     html.is-open .maple { animation: maple-pulse 2.5s ease-in-out infinite; }
 
     html.is-open .env-root { display: none; }
+    html.is-open.env-fading .env-root { display: block; pointer-events: none; animation: env-out 0.45s ease forwards; }
+    @keyframes env-out { to { opacity: 0; } }
 
-    .env-root {
-      --env-paper: url("env-paper.webp");
-      --env-lining: url("env-lining.webp");
-    }
+    .env-root { --env-paper: url("env-paper.webp"); }
 
     .env-bg {
       position: fixed;
@@ -508,7 +535,6 @@
       background: radial-gradient(ellipse at 50% 38%, #f0dfc8 0%, var(--page) 70%);
     }
 
-    /* every envelope part shares the same box */
     .env-layer,
     .env-open {
       position: fixed;
@@ -519,6 +545,17 @@
       transform: translate(-50%, -50%);
       transform-origin: 50% 50%;
       pointer-events: none;
+    }
+
+    .env-layer img { display: block; width: 100%; height: 100%; }
+
+    /* Seal size is locked to the live f192980 visual size (5.45rem of env-seal.webp).
+       Do not change these widths. env-seal-sh.webp includes baked-shadow padding,
+       so 8.07rem keeps the wax itself at 5.45rem. .env-layer img is overridden
+       here so the seal is not stretched to the envelope box. */
+    .env-layer img.env-seal {
+      width: 8.07rem;
+      height: auto;
     }
 
     .env-back {
@@ -546,7 +583,6 @@
     }
 
     .env-back::after {
-      /* dim inside of the envelope, seen once the flap is open */
       content: "";
       position: absolute;
       inset: 0;
@@ -554,51 +590,10 @@
       background: linear-gradient(180deg, rgba(70, 40, 12, 0.34), rgba(70, 40, 12, 0.12) 55%, rgba(70, 40, 12, 0.04));
     }
 
-    .env-flap-layer { z-index: 60; }
+    .env-front { z-index: 50; }
 
-    .env-card-shadow {
-      position: fixed;
-      left: 0;
-      top: 0;
-      width: 0;
-      height: 0;
-      z-index: 35;
-      pointer-events: none;
-      border-radius: 2px;
-      box-shadow:
-        0 1px 3px rgba(60, 35, 10, 0.20),
-        0 10px 26px rgba(60, 35, 10, 0.24);
-      opacity: 0;
-      will-change: transform, opacity;
-    }
-
-    .env-front {
-      z-index: 50;
-      clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
-      border-radius: 0 0 6px 6px;
-      background: var(--env-paper) top center / 100% 100% no-repeat;
-    }
-
-    .env-front::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(to bottom right, transparent 47.0%, rgba(255, 250, 240, 0.26) 49.0%, transparent 50.8%),
-        linear-gradient(to bottom left,  transparent 47.0%, rgba(255, 250, 240, 0.26) 49.0%, transparent 50.8%),
-        linear-gradient(to bottom right, transparent 48.6%, rgba(70, 40, 15, 0.10) 50.4%, rgba(70, 40, 15, 0.03) 54.5%, transparent 59%),
-        linear-gradient(to bottom left,  transparent 48.6%, rgba(70, 40, 15, 0.10) 50.4%, rgba(70, 40, 15, 0.03) 54.5%, transparent 59%);
-    }
-
-    .env-front::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(80, 45, 15, 0.10), transparent 22%),
-        linear-gradient(to top, rgba(80, 45, 15, 0.07), transparent 14%);
-      box-shadow: inset 0 -5px 10px rgba(80, 45, 15, 0.06);
-    }
+    .env-flap-a { z-index: 60; }   /* closed flap: in front of everything */
+    .env-flap-b { z-index: 30; }   /* open flap (gold lining): behind the card */
 
     .env-flap {
       position: absolute;
@@ -609,58 +604,33 @@
       transform-origin: 50% 0;
       transform-style: preserve-3d;
       transform: perspective(900px) rotateX(0deg);
-      will-change: transform;
     }
 
     .env-flap-face,
     .env-flap-lining {
       position: absolute;
       inset: 0;
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
 
-    .env-flap-lining { clip-path: polygon(0 100%, 100% 100%, 50% 0); }
-
-    .env-flap-face {
-      background: var(--env-paper) top center / 100% calc(100% / 0.48) no-repeat;
+    .env-flap-face { transform: translateZ(0); }
+    .env-flap-lining { transform: rotateX(180deg); }
+    .env-flap-face img,
+    .env-flap-lining img,
+    .env-flap-shade {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
     }
 
-    .env-flap-face::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 10px;
-      background: linear-gradient(180deg, rgba(80, 45, 15, 0.12), transparent);
-    }
-
-    .env-flap-face::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(to bottom right, transparent 62%, rgba(80, 45, 15, 0.045) 90%, rgba(80, 45, 15, 0.09) 100%),
-        linear-gradient(to bottom left,  transparent 62%, rgba(80, 45, 15, 0.045) 90%, rgba(80, 45, 15, 0.09) 100%),
-        linear-gradient(180deg, rgba(255, 252, 245, 0.16), transparent 40%);
-    }
-
-    .env-flap-lining {
-      background:
-        linear-gradient(180deg, rgba(255, 230, 160, 0.22), rgba(80, 45, 15, 0.14) 100%),
-        var(--env-lining) center / cover no-repeat;
-      transform: rotateX(180deg);
-    }
-
-    /* light changes as the flap turns */
     .env-flap-shade {
       position: absolute;
-      inset: 0;
-      background: #3a200a;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      fill: #3a200a;
       opacity: 0;
-      pointer-events: none;
     }
 
     .env-seal-layer { z-index: 70; }
@@ -669,20 +639,11 @@
       position: absolute;
       left: 50%;
       top: 51%;
-      width: 5.45rem;
-      margin: 0;
+      width: 8.07rem; /* locked: visual wax = 5.45rem, same as f192980. never change */
+      height: auto;
       transform: translate(-50%, -50%);
-      line-height: 0;
-      filter:
-        drop-shadow(0 1px 1px rgba(50, 16, 12, 0.25))
-        drop-shadow(0 3px 4px rgba(50, 16, 12, 0.28))
-        drop-shadow(0 8px 14px rgba(50, 16, 12, 0.18));
-      will-change: transform, opacity;
     }
 
-    .env-seal img { display: block; width: 100%; height: auto; }
-
-    /* the tap target sits on top of everything */
     .env-open {
       z-index: 80;
       appearance: none;
@@ -744,21 +705,32 @@
   <div class="env-root">
     <div class="env-bg" aria-hidden="true"></div>
     <div class="env-layer env-back" aria-hidden="true"></div>
-    <div class="env-layer env-flap-layer" aria-hidden="true">
+    <div class="env-layer env-flap-layer env-flap-b" aria-hidden="true">
       <div class="env-flap">
-        <div class="env-flap-face"><i class="env-flap-shade"></i></div>
-        <div class="env-flap-lining"><i class="env-flap-shade"></i></div>
+        <div class="env-flap-lining">
+          <img src="env-flap-lining.webp" alt="" width="680" height="216">
+          <svg class="env-flap-shade" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100H100L50 0Z"/></svg>
+        </div>
       </div>
     </div>
-    <div class="env-card-shadow" aria-hidden="true"></div>
-    <div class="env-layer env-front" aria-hidden="true"></div>
+    <div class="env-layer env-front" aria-hidden="true"><img src="env-front.webp" alt="" width="680" height="448"></div>
+    <div class="env-layer env-flap-layer env-flap-a" aria-hidden="true">
+      <div class="env-flap">
+        <div class="env-flap-face">
+          <img src="env-flap.webp" alt="" width="680" height="216">
+          <svg class="env-flap-shade" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0H100L50 100Z"/></svg>
+        </div>
+      </div>
+    </div>
     <div class="env-layer env-seal-layer" aria-hidden="true">
-      <div class="env-seal"><img src="env-seal.webp" alt="" width="375" height="400"></div>
+      <img class="env-seal" src="env-seal-sh.webp" alt="" width="370" height="386">
     </div>
     <button type="button" class="env-open" aria-label="Toque para abrir o convite">
       <span class="env-hint">Toque para abrir</span>
     </button>
   </div>
+  <div class="env-clip">
+  <div class="env-card-shadow" aria-hidden="true"></div>
   <main class="invite">
     <div class="art floral-tl">
       <img src="floral-tl.webp" alt="" width="340" height="410">
@@ -855,6 +827,7 @@
       </span>
     </div>
   </main>
+  </div>
   <noscript><style>
     html { /* show invite without JS */ }
     .env-root { display: none !important; }
@@ -915,28 +888,42 @@
         plane.classList.add("ready");
       }
 
-      /* ---------- envelope timeline (one continuous motion) ---------- */
+      /* ---------- envelope timeline ----------
+         One continuous choreography, sampled into Web Animations that run on the compositor
+         (transform + opacity only). Nothing is styled per frame from JS. */
       var D = 3.05;                       // seconds
-      var invite = document.querySelector(".invite");
       var $ = function (s) { return document.querySelector(s); };
-      var elBack = $(".env-back"), elFront = $(".env-front"), elFlapLayer = $(".env-flap-layer");
-      var elFlap = $(".env-flap"), elSealLayer = $(".env-seal-layer"), elSeal = $(".env-seal");
-      var elHint = $(".env-hint"), elBg = $(".env-bg"), elShadow = $(".env-card-shadow");
-      var shades = document.querySelectorAll(".env-flap-shade");
-      var envLayers = [elBack, elFront, elFlapLayer, elSealLayer];
-      var geo = null, raf = 0;
+      var invite = $(".invite"), clipEl = $(".env-clip"), elShadow = $(".env-card-shadow");
+      var elBack = $(".env-back"), elFront = $(".env-front");
+      var flapLayers = document.querySelectorAll(".env-flap-layer");
+      var flapEls = document.querySelectorAll(".env-flap");
+      var elSealLayer = $(".env-seal-layer"), elSeal = $(".env-seal");
+      var elHint = $(".env-hint"), elBg = $(".env-bg");
+      var shadeA = $(".env-flap-face .env-flap-shade"), shadeB = $(".env-flap-lining .env-flap-shade");
+      var envLayers = [elBack, elFront, flapLayers[0], flapLayers[1], elSealLayer];
+      var geo = null, anims = [], ready = false, pendingOpen = false;
 
       function clamp01(p) { return p < 0 ? 0 : p > 1 ? 1 : p; }
       function sstep(a, b, t) { var p = clamp01((t - a) / (b - a)); return p * p * (3 - 2 * p); }
       function outCubic(a, b, t) { var p = clamp01((t - a) / (b - a)); return 1 - Math.pow(1 - p, 3); }
+      function f3(n) { return Math.round(n * 1000) / 1000; }
+
+      function resetCard() {
+        clipEl.classList.remove("on");
+        clipEl.style.cssText = "";
+        invite.style.cssText = "";
+        elShadow.style.cssText = "";
+      }
+
+      function cancelAnims() {
+        anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+        anims = [];
+      }
 
       function prepare() {
-        invite.classList.remove("env-card");
-        invite.style.left = invite.style.top = invite.style.width = invite.style.height = "";
-        invite.style.transform = invite.style.clipPath = invite.style.opacity = "";
-        envLayers.forEach(function (e) { e.style.transform = ""; e.style.opacity = ""; });
+        resetCard();
         var e = elBack.getBoundingClientRect();
-        // measure the card where it will finally rest (layout as in the opened page)
+        // where the card finally rests (layout of the opened page)
         var wasSealed = html.classList.contains("is-sealed"), wasOpening = html.classList.contains("is-opening");
         html.classList.remove("is-sealed", "is-opening");
         html.classList.add("is-open");
@@ -953,107 +940,124 @@
         g.xA = g.Ex + (g.Ew - g.rw * g.sA) / 2;
         g.yA = g.Ey + 0.22 * g.Eh;
         g.yB = Math.max(14, g.Ey - g.Eh * 1.0);
+        g.dist = g.vh - g.Ey + 170;           // how far the envelope slides to leave the screen
         geo = g;
-        invite.style.left = g.rx + "px";
-        invite.style.top = g.ry + "px";
-        invite.style.width = g.rw + "px";
-        invite.style.height = g.rh + "px";
-        invite.classList.add("env-card");
+        clipEl.style.top = (-g.vh) + "px";
+        clipEl.style.width = g.vw + "px";
+        clipEl.style.height = (g.vh + g.Ey + g.Eh - 3) + "px";
+        clipEl.classList.add("on");
+        [invite, elShadow].forEach(function (el) {
+          el.style.left = g.rx + "px";
+          el.style.top = (g.ry + g.vh) + "px";
+          el.style.width = g.rw + "px";
+          el.style.height = g.rh + "px";
+        });
       }
 
-      function render(t) {
-        var g = geo;
-        // seal lifts and fades
+      function frame(t) {
+        var g = geo, o = {};
         var es = outCubic(0, 0.55, t);
-        elSeal.style.opacity = 1 - sstep(0.08, 0.55, t);
-        elSeal.style.transform = "translate(-50%,-50%) translate3d(0," + (-16 * es) + "px,0) scale(" + (1 + 0.2 * es) + ") rotate(" + (-7 * es) + "deg)";
-        elHint.style.opacity = 1 - sstep(0, 0.28, t);
-        // flap: one rotation, goes behind the card after 90deg
+        o.seal = "translate(-50%,-50%) translate3d(0," + f3(-16 * es) + "px,0) scale(" + f3(1 + 0.2 * es) + ") rotate(" + f3(-7 * es) + "deg)";
+        o.sealO = f3(1 - sstep(0.08, 0.55, t));
+        o.hintO = f3(1 - sstep(0, 0.28, t));
         var th = 180 * sstep(0.22, 1.4, t);
-        elFlap.style.transform = "perspective(900px) rotateX(" + (-th) + "deg)";
-        elFlapLayer.style.zIndex = th >= 90 ? 30 : 60;
+        o.flap = "perspective(900px) rotateX(" + f3(-th) + "deg)";
         var k = Math.min(th / 90, 1);
-        shades[0].style.opacity = 0.32 * k * k;
-        shades[1].style.opacity = th < 90 ? 0.5 : 0.5 * Math.pow(1 - (th - 90) / 90, 1.5);
-        // card (the real invite): rise, then come forward
-        var u1 = sstep(0.95, 2.0, t);
-        var u2 = sstep(1.75, 3.0, t);
-        var u3 = sstep(2.1, 2.9, t);
-        var u4 = sstep(1.8, 2.7, t);
+        o.shadeA = f3(0.32 * k * k);
+        o.shadeB = f3(th < 90 ? 0.5 : 0.5 * Math.pow(1 - (th - 90) / 90, 1.5));
+        var u1 = sstep(0.95, 2.0, t), u2 = sstep(1.75, 3.0, t);
+        var p = clamp01((t - 1.7) / 1.2);
+        var dy = g.dist * p * p;                     // envelope slides down out of view (opaque, ease-in)
         var x = g.xA + (g.rx - g.xA) * u2;
         var y = g.yA + (g.yB - g.yA) * u1 + (g.ry - g.yB) * u2;
         var s = g.sA + (1 - g.sA) * u2;
-        invite.style.transform = "translate3d(" + (x - g.rx) + "px," + (y - g.ry) + "px,0) scale(" + s + ")";
-        // envelope recedes: drops a little, shrinks, fades
-        var dyE = g.Eh * 0.42 * u4;
-        var sc = 1 - 0.1 * u4;
-        var eo = 1 - sstep(1.85, 2.6, t);
-        var et = "translate(-50%,-50%) translate3d(0," + dyE + "px,0) scale(" + sc + ")";
-        envLayers.forEach(function (e) { e.style.transform = et; e.style.opacity = eo; });
-        elBg.style.opacity = 1 - sstep(2.35, 3.05, t);
-        // the pocket hides the lower part of the card; the mask follows the envelope then lets go
-        var envBottom = g.Ey + g.Eh / 2 + dyE + g.Eh * sc / 2 - 3;
-        var clipBottom = envBottom + (g.vh + 140 - envBottom) * u3;
-        var pad = 90 * u2;
-        var b = Math.max(-pad, g.rh - (clipBottom - y) / s);
-        invite.style.clipPath = "inset(" + (-pad) + "px " + (-pad) + "px " + b + "px " + (-pad) + "px)";
-        // soft shadow under the card
-        var vis = Math.max(0, Math.min(g.rh * s, clipBottom - y));
-        elShadow.style.width = (g.rw * s) + "px";
-        elShadow.style.height = vis + "px";
-        elShadow.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-        elShadow.style.opacity = t < 0.9 ? 0 : (1 - sstep(0.1, 0.95, u2)) * sstep(0.9, 1.3, t);
+        o.card = "translate3d(" + f3(x - g.rx) + "px," + f3(y - g.ry - dy) + "px,0) scale(" + f3(s) + ")";
+        o.wrap = "translate3d(0," + f3(dy) + "px,0)";
+        o.env = "translate(-50%,-50%) translate3d(0," + f3(dy) + "px,0)";
+        o.bgO = f3(1 - sstep(2.4, 3.05, t));
+        o.shO = f3(sstep(0.9, 1.3, t) * (1 - sstep(0.1, 0.95, u2)));
+        return o;
       }
 
-      function renderReduced(p) {
-        invite.style.transform = "translate3d(0,0,0) scale(1)";
-        invite.style.clipPath = "none";
-        invite.style.opacity = p;
-        envLayers.forEach(function (e) { e.style.opacity = 1 - p; });
-        elBg.style.opacity = 1 - p;
-        elShadow.style.opacity = 0;
-        elHint.style.opacity = 1 - p;
+      function build() {
+        cancelAnims();
+        var N = 150, K = {};
+        function push(n, kf) { (K[n] = K[n] || []).push(kf); }
+        for (var i = 0; i <= N; i++) {
+          var off = i / N, f = frame(D * off);
+          push("seal", { offset: off, transform: f.seal, opacity: f.sealO });
+          push("hint", { offset: off, opacity: f.hintO });
+          push("flap", { offset: off, transform: f.flap });
+          push("shadeA", { offset: off, opacity: f.shadeA });
+          push("shadeB", { offset: off, opacity: f.shadeB });
+          push("card", { offset: off, transform: f.card });
+          push("wrap", { offset: off, transform: f.wrap });
+          push("env", { offset: off, transform: f.env });
+          push("bg", { offset: off, opacity: f.bgO });
+          push("sh", { offset: off, transform: f.card, opacity: f.shO });
+        }
+        var opt = { duration: D * 1000, fill: "both", easing: "linear" };
+        function add(el, n) { var a = el.animate(K[n], opt); a.pause(); anims.push(a); return a; }
+        add(elSeal, "seal"); add(elHint, "hint");
+        add(flapEls[0], "flap"); add(flapEls[1], "flap");
+        add(shadeA, "shadeA"); add(shadeB, "shadeB");
+        envLayers.forEach(function (e) { add(e, "env"); });
+        add(clipEl, "wrap"); add(elShadow, "sh"); add(elBg, "bg");
+        anims.card = add(invite, "card");
       }
+
+      function seek(ms) { anims.forEach(function (a) { a.currentTime = ms; }); }
 
       function finishOpen() {
-        cancelAnimationFrame(raf);
-        invite.classList.remove("env-card");
-        invite.style.left = invite.style.top = invite.style.width = invite.style.height = "";
-        invite.style.transform = invite.style.clipPath = invite.style.opacity = "";
+        cancelAnims();
+        resetCard();
         invite.inert = false;
         invite.removeAttribute("aria-hidden");
-        html.classList.remove("is-opening", "is-sealed", "env-ready");
+        html.classList.remove("is-opening", "is-sealed", "env-ready", "env-anim");
         html.classList.add("is-open");
         if (envBtn) envBtn.disabled = true;
         if (!invite.hasAttribute("tabindex")) invite.setAttribute("tabindex", "-1");
         try { invite.focus({ preventScroll: true }); } catch (e) {}
+        // plane + maple only start once the reveal has completely finished
         requestAnimationFrame(function () { startPlane(); });
       }
 
       function openEnvelope() {
         if (opened) return;
+        if (!ready) { pendingOpen = true; return; }   // taps during asset decode are queued, not lost
         opened = true;
         if (envBtn) envBtn.disabled = true;
-        html.classList.add("is-opening");
-        elSeal.style.animation = "none";
-        var dur = reduce ? 0.45 : D;
-        var t0 = null;
-        function step(now) {
-          if (t0 === null) t0 = now;
-          var t = (now - t0) / 1000;
-          if (t >= dur) { finishOpen(); return; }
-          if (reduce) renderReduced(t / dur); else render(t);
-          raf = requestAnimationFrame(step);
+        if (reduce) {
+          finishOpen();
+          html.classList.add("env-fading");
+          setTimeout(function () { html.classList.remove("env-fading"); }, 480);
+          return;
         }
-        raf = requestAnimationFrame(step);
+        html.classList.add("is-opening");
+        anims.forEach(function (a) { a.play(); });
+        anims.card.finished.then(finishOpen, function () {});
       }
 
       function setup() {
         invite.inert = true;
         invite.setAttribute("aria-hidden", "true");
-        prepare();
-        render(0);
-        html.classList.add("env-ready");
+        if (!reduce) {
+          prepare();
+          build();
+          html.classList.add("env-anim");
+          html.classList.add("env-ready");
+        }
+        ready = true;
+      }
+
+      // decode every bitmap (and web fonts) up front so nothing decodes or reflows mid-animation
+      function whenAssetsReady() {
+        var jobs = Array.prototype.map.call(document.images, function (im) {
+          return im.decode ? im.decode().catch(function () {}) : Promise.resolve();
+        });
+        if (document.fonts && document.fonts.ready) jobs.push(document.fonts.ready.catch(function () {}));
+        var cap = new Promise(function (res) { setTimeout(res, 4000); });
+        return Promise.race([Promise.all(jobs), cap]);
       }
 
       function init() {
@@ -1066,23 +1070,29 @@
           requestAnimationFrame(function () { startPlane(); });
           return;
         }
-        setup();
-        if (shot === "env-closed") { return; }
-        if (shot === "env-mid" || shot === "env-t" || shot === "env-seq") {
-          opened = true;
-          html.classList.add("is-opening");
-          if (envBtn) envBtn.disabled = true;
-          elSeal.style.animation = "none";
-          var tt = shot === "env-mid" ? 1.5 : parseFloat(p.get("t") || "0") / 1000;
-          if (tt >= D) { finishOpen(); return; }
-          render(tt);
-          window.__envSeek = function (ms) { render(Math.min(ms / 1000, D)); };
+        if (shot === "env-closed" || shot === "env-mid" || shot === "env-t" || shot === "env-seq") {
+          whenAssetsReady().then(function () {
+            setup();
+            if (shot === "env-closed") return;
+            opened = true;
+            html.classList.add("is-opening");
+            if (envBtn) envBtn.disabled = true;
+            var tt = shot === "env-mid" ? 1500 : parseFloat(p.get("t") || "0");
+            if (tt >= D * 1000) { finishOpen(); return; }
+            seek(tt);
+            window.__envSeek = seek;
+            window.__envReady = true;
+          });
           return;
         }
         if (envBtn) envBtn.addEventListener("click", openEnvelope);
+        whenAssetsReady().then(function () {
+          setup();
+          if (pendingOpen) openEnvelope();
+        });
         window.addEventListener("resize", function () {
-          if (opened) return;
-          prepare(); render(0);
+          if (opened || !ready || reduce) return;
+          prepare(); build();
         });
       }
 
