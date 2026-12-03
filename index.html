@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://jeanekarol.me/">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preload" as="image" href="invite-card-recepcao.webp" type="image/webp">
+  <link rel="preload" as="image" href="invite-card-alongado.webp" type="image/webp">
   <link rel="preload" as="image" href="env-paper.webp" type="image/webp">
   <link rel="preload" as="image" href="env-seal-sh.webp" type="image/webp">
   <link rel="preload" as="image" href="env-front.webp" type="image/webp">
@@ -64,7 +64,7 @@
       min-height: 100svh;
     }
 
-    /* ——— The card IS the invitation artwork (invite-card-recepcao.webp = invite-ref.jpg with the
+    /* ——— The card IS the invitation artwork (invite-card-alongado.webp = invite-ref.jpg with the
          K♥J monogram, the plane and the little flourish above the rings lifted out so they can
          animate / make room for the RSVP button). Everything is placed in % of the card. ——— */
     body {
@@ -78,9 +78,9 @@
     .invite {
       position: relative;
       flex: none;
-      width: min(100vw, 560px, calc((100vh - 1.7rem) * 2 / 3));
-      width: min(100vw, 560px, calc((100dvh - 1.7rem) * 2 / 3));
-      aspect-ratio: 2 / 3;
+      width: min(100vw, 560px, calc((100vh - 1.7rem) * 1024 / 1597));
+      width: min(100vw, 560px, calc((100dvh - 1.7rem) * 1024 / 1597));
+      aspect-ratio: 1024 / 1597;
       background: var(--cream);
       overflow: hidden;
       isolation: isolate;
@@ -108,8 +108,8 @@
     @media (min-width: 600px) {
       body { padding: 0.85rem 1rem; }
       .invite {
-        width: min(calc(100vw - 2rem), 560px, calc((100vh - 1.7rem) * 2 / 3));
-        width: min(calc(100vw - 2rem), 560px, calc((100dvh - 1.7rem) * 2 / 3));
+        width: min(calc(100vw - 2rem), 560px, calc((100vh - 1.7rem) * 1024 / 1597));
+        width: min(calc(100vw - 2rem), 560px, calc((100dvh - 1.7rem) * 1024 / 1597));
         border-radius: 6px;
       }
     }
@@ -122,7 +122,7 @@
 
     /* maple leaf: pulses on top of the identical leaf in the artwork */
     .maple {
-      left: 2.051%; top: 74.349%; width: 18.457%;
+      left: 2.051%; top: 75.329%; width: 18.457%;
       height: auto;
       z-index: 2;
       transform-origin: 48.942% 44.608%;
@@ -146,7 +146,7 @@
       --fly-y: 0px;
       --fly-rot: 0deg;
       position: absolute;
-      left: 84.570%; top: 1.823%; width: 11.133%;
+      left: 84.570%; top: 1.753%; width: 11.133%;
       line-height: 0;
       transform-origin: 50% 55%;
       opacity: 0;
@@ -214,7 +214,7 @@
     @keyframes kj-rest { to { opacity: 1; } }
 
     .kj-heart {
-      left: 46.484%; top: 19.076%; width: 9.082%;
+      left: 46.484%; top: 18.347%; width: 9.082%;
       height: auto;
       z-index: 4;
       opacity: 0;
@@ -701,7 +701,7 @@
       position: absolute;
       z-index: 6;
       left: 50%;
-      top: 86.05%;
+      top: 86.583%;
       transform: translate(-50%, -50%);
       margin: 0;
       padding: 0.32rem 1.05rem 0.36rem;
@@ -738,17 +738,17 @@
       white-space: nowrap;
       pointer-events: auto;
     }
-    .invite .map-church { left: 59.47%; top: 65.69%; }
-    .invite .map-recepcao { left: 71.29%; top: 71.16%; }
+    .invite .map-church { left: 60.059%; top: 63.619%; }
+    .invite .map-recepcao { left: 72.559%; top: 69.13%; }
 
     /* —— Calendar hit area over the icon + date on the artwork —— */
     .invite .cal-hit {
       position: absolute;
       z-index: 6;
       left: 19.14%;
-      top: 55.34%;
+      top: 53.226%;
       width: 33.75%;
-      height: 5.73%;
+      height: 5.511%;
       margin: 0;
       padding: 0;
       border: 0;
@@ -946,9 +946,9 @@
     }
     html.is-open .petal-hit { display: block; }
     /* white roses in invite-card.webp (1024×1536), as % of the card */
-    .petal-hit-1 { left: 0;     top: 0;      width: 21%;   height: 14.2%; }   /* top-left, large bloom */
-    .petal-hit-2 { left: 1.5%;  top: 15.3%;  width: 17.1%; height: 11.7%; }   /* top-left, second bloom */
-    .petal-hit-3 { left: 0;     top: 86.9%;  width: 20%;   height: 13.1%; }   /* bottom-left bloom */
+    .petal-hit-1 { left: 0;     top: 0;      width: 21%;   height: 13.658%; }   /* top-left, large bloom */
+    .petal-hit-2 { left: 1.5%;  top: 14.716%;  width: 17.1%; height: 11.253%; }   /* top-left, second bloom */
+    .petal-hit-3 { left: 0;     top: 87.4%;  width: 20%;   height: 12.6%; }   /* bottom-left bloom */
     .petal-canvas {
       position: fixed;
       left: 0; top: 0;
@@ -997,15 +997,15 @@
     <p class="sr-only">K e J. Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2027, 16h30. Igreja Nossa Senhora do Carmo, Pirenópolis – GO. Recepção: Casa Iraúna, Pirenópolis – GO. Será uma honra compartilhar este momento tão especial com você!</p>
 
     <div class="card-img" aria-hidden="true">
-      <img src="invite-card-recepcao.webp" alt="" width="1024" height="1536" decoding="async">
+      <img src="invite-card-alongado.webp" alt="" width="1024" height="1597" decoding="async">
     </div>
     <img class="ov maple" src="maple-cut.webp" alt="" width="189" height="204" aria-hidden="true">
     <div class="petal-hit petal-hit-1" data-petal-hit aria-hidden="true"></div>
     <div class="petal-hit petal-hit-2" data-petal-hit aria-hidden="true"></div>
     <div class="petal-hit petal-hit-3" data-petal-hit aria-hidden="true"></div>
-    <svg class="kj" viewBox="0 0 1024 1536" aria-hidden="true" focusable="false">
+    <svg class="kj" viewBox="0 0 1024 1597" aria-hidden="true" focusable="false">
       <defs>
-        <mask id="kj-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536">
+        <mask id="kj-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1597">
           <g class="kj-pen" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
           <path pathLength="1" style="--d:0.0s;--t:0.262s;stroke-width:14.0" d="M276 327 L272 327 L268 327 L264 326 L260 324 L256 323 L252 320 L248 316 L245 312 L242 308 L241 304 L239 300 L237 296 L237 292 L237 288 L237 284 L238 280 L239 276 L240 272 L241 268 L243 264 L247 260 L250 256 L253 252 L257 249 L261 245 L265 242 L269 240 L273 237 L277 236 L281 234 L285 232 L289 231 L293 230 L297 229 L301 228 L305 228 L309 227 L313 227 L317 226 L321 226 L325 225 L329 225 L333 225 L337 225 L341 225 L345 225 L349 225 L353 225 L357 225 L361 225 L365 225 L369 224 L373 224 L377 224 L381 224 L385 223 L389 222 L393 221 L397 222 L401 224 L402 225"/>
           <path pathLength="1" style="--d:0.262s;--t:0.05s;stroke-width:20.1" d="M402 225 L406 221 L409 218 L413 215 L417 213 L421 211 L425 208 L427 206"/>
