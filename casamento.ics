@@ -20,7 +20,8 @@ DTSTART;TZID=America/Sao_Paulo:20270213T163000
 DTEND;TZID=America/Sao_Paulo:20270213T230000
 SUMMARY:Casamento Karol & Jean
 LOCATION:Igreja Nossa Senhora do Carmo, Pirenópolis - GO
-DESCRIPTION:https://jeanekarol.me
+DESCRIPTION:https://jeanekarol.me\nRecepção: Casa Iraúna,
+ Pirenópolis - GO
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Casamento Karol & Jean

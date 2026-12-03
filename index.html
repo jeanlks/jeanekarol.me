@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://jeanekarol.me/">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preload" as="image" href="invite-card-2027.webp" type="image/webp">
+  <link rel="preload" as="image" href="invite-card-recepcao.webp" type="image/webp">
   <link rel="preload" as="image" href="env-paper.webp" type="image/webp">
   <link rel="preload" as="image" href="env-seal-sh.webp" type="image/webp">
   <link rel="preload" as="image" href="env-front.webp" type="image/webp">
@@ -64,7 +64,7 @@
       min-height: 100svh;
     }
 
-    /* ——— The card IS the invitation artwork (invite-card-2027.webp = invite-ref.jpg with the
+    /* ——— The card IS the invitation artwork (invite-card-recepcao.webp = invite-ref.jpg with the
          K♥J monogram, the plane and the little flourish above the rings lifted out so they can
          animate / make room for the RSVP button). Everything is placed in % of the card. ——— */
     body {
@@ -722,8 +722,6 @@
     .invite .map {
       position: absolute;
       z-index: 6;
-      left: 62.6%;
-      top: 70.85%;
       transform: translateY(-50%);
       margin: 0;
       padding: 0.5rem 0.4rem;
@@ -740,15 +738,17 @@
       white-space: nowrap;
       pointer-events: auto;
     }
+    .invite .map-church { left: 59.47%; top: 65.69%; }
+    .invite .map-recepcao { left: 71.29%; top: 71.16%; }
 
     /* —— Calendar hit area over the icon + date on the artwork —— */
     .invite .cal-hit {
       position: absolute;
       z-index: 6;
-      left: 11.52%;
+      left: 19.14%;
       top: 55.34%;
-      width: 42.19%;
-      height: 8.98%;
+      width: 33.75%;
+      height: 5.73%;
       margin: 0;
       padding: 0;
       border: 0;
@@ -994,10 +994,10 @@
   <div class="env-card-shadow" aria-hidden="true"></div>
   <main class="invite">
     <h1 class="sr-only">Karol &amp; Jean</h1>
-    <p class="sr-only">K e J. Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2027, 16h30. Igreja Nossa Senhora do Carmo, Pirenópolis – GO. Será uma honra compartilhar este momento tão especial com você!</p>
+    <p class="sr-only">K e J. Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2027, 16h30. Igreja Nossa Senhora do Carmo, Pirenópolis – GO. Recepção: Casa Iraúna, Pirenópolis – GO. Será uma honra compartilhar este momento tão especial com você!</p>
 
     <div class="card-img" aria-hidden="true">
-      <img src="invite-card-2027.webp" alt="" width="1024" height="1536" decoding="async">
+      <img src="invite-card-recepcao.webp" alt="" width="1024" height="1536" decoding="async">
     </div>
     <img class="ov maple" src="maple-cut.webp" alt="" width="189" height="204" aria-hidden="true">
     <div class="petal-hit petal-hit-1" data-petal-hit aria-hidden="true"></div>
@@ -1037,8 +1037,12 @@
 
     <button type="button" class="cal-hit" id="cal-hit" aria-label="Adicionar ao calendário, 13 de Fevereiro de 2027" aria-haspopup="dialog" aria-controls="cal-dialog"></button>
 
-    <a class="map"
+    <a class="map map-church"
        href="https://www.google.com/maps/search/?api=1&amp;query=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO"
+       target="_blank"
+       rel="noopener noreferrer">Ver no mapa</a>
+    <a class="map map-recepcao"
+       href="https://www.google.com/maps/search/?api=1&amp;query=Casa%20Ira%C3%BAna%2C%20Piren%C3%B3polis%20-%20GO"
        target="_blank"
        rel="noopener noreferrer">Ver no mapa</a>
 
@@ -1537,7 +1541,7 @@
 
       /* —— Calendar confirm + .ics / Google Agenda —— */
       var CAL_ICS_HREF = "https://jeanekarol.me/casamento.ics";
-      var CAL_GOOGLE = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Casamento%20Karol%20%26%20Jean&dates=20270213T163000/20270213T230000&ctz=America/Sao_Paulo&location=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO&details=https%3A%2F%2Fjeanekarol.me";
+      var CAL_GOOGLE = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Casamento%20Karol%20%26%20Jean&dates=20270213T163000/20270213T230000&ctz=America/Sao_Paulo&location=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO&details=https%3A%2F%2Fjeanekarol.me%0ARecep%C3%A7%C3%A3o%3A%20Casa%20Ira%C3%BAna%2C%20Piren%C3%B3polis%20-%20GO";
 
       var calRoot = document.getElementById("cal-dialog");
       var calHit = document.getElementById("cal-hit");
