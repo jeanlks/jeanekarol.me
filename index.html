@@ -130,7 +130,7 @@
     }
     @keyframes maple-pulse {
       0%, 100% { transform: scale(1); }
-      50%      { transform: scale(1.06); }
+      50%      { transform: scale(1.10); }
     }
 
     /* plane: flies in from the bottom-left corner of the card, settles on its spot, then bobs */
@@ -1228,7 +1228,7 @@
           var maple = document.querySelector(".maple");
           if (maple) {
             maple.style.animation = "none";
-            if (shot === "mid") maple.style.transform = "scale(1.06)";
+            if (shot === "mid") maple.style.transform = "scale(1.10)";
           }
           plane.classList.add("ready");
           return;
