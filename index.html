@@ -906,6 +906,36 @@
       .music-toggle { transition: none; }
     }
 
+    /* ——— TEST: rose petals. Touch a white rose → petals fly out and follow the finger. ——— */
+    .petal-hit {
+      display: none;
+      position: absolute;
+      z-index: 9;
+      border-radius: 50%;
+      touch-action: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      background: transparent;
+    }
+    html.is-open .petal-hit { display: block; }
+    /* white roses in invite-card.webp (1024×1536), as % of the card */
+    .petal-hit-1 { left: 0;     top: 0;      width: 21%;   height: 14.2%; }   /* top-left, large bloom */
+    .petal-hit-2 { left: 1.5%;  top: 15.3%;  width: 17.1%; height: 11.7%; }   /* top-left, second bloom */
+    .petal-hit-3 { left: 0;     top: 86.9%;  width: 20%;   height: 13.1%; }   /* bottom-left bloom */
+    .petal-canvas {
+      position: fixed;
+      left: 0; top: 0;
+      width: 100vw; height: 100vh;
+      width: 100dvw; height: 100dvh;
+      z-index: 85;
+      pointer-events: none;
+      display: none;
+    }
+    html.is-open .petal-canvas { display: block; }
+
   </style>
 </head>
 <body>
@@ -946,6 +976,9 @@
       <img src="invite-card-2027.webp" alt="" width="1024" height="1536" decoding="async">
     </div>
     <img class="ov maple" src="maple-cut.webp" alt="" width="189" height="204" aria-hidden="true">
+    <div class="petal-hit petal-hit-1" data-petal-hit aria-hidden="true"></div>
+    <div class="petal-hit petal-hit-2" data-petal-hit aria-hidden="true"></div>
+    <div class="petal-hit petal-hit-3" data-petal-hit aria-hidden="true"></div>
     <svg class="kj" viewBox="0 0 1024 1536" aria-hidden="true" focusable="false">
       <defs>
         <mask id="kj-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1536">
@@ -1646,6 +1679,232 @@
       } else {
         init();
       }
+    })();
+  </script>
+
+  <canvas class="petal-canvas" aria-hidden="true"></canvas>
+  <script>
+    /* TEST — white rose petals that follow the finger. Single <canvas>, one rAF loop that
+       only runs while petals exist. Works only once the envelope has opened (html.is-open). */
+    (function () {
+      var html = document.documentElement;
+      var canvas = document.querySelector(".petal-canvas");
+      var hits = document.querySelectorAll("[data-petal-hit]");
+      if (!canvas || !hits.length || !canvas.getContext) return;
+      var ctx = canvas.getContext("2d");
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var MAX = 120;
+      var BURST = reduce ? 5 : 26;
+      var STEP = reduce ? 44 : 11;
+      var HOLD_RATE = reduce ? 3 : 9;
+      var dpr = 1, W = 0, H = 0;
+      var sprites = [], loaded = 0;
+      for (var i = 1; i <= 8; i++) {
+        (function (n) {
+          var im = new Image();
+          im.decoding = "async";
+          im.onload = function () { sprites.push(im); loaded++; };
+          im.src = "petal2-" + n + ".webp";
+        })(i);
+      }
+
+      var petals = [];
+      var running = false, last = 0;
+      var ptr = { down: false, id: null, x: 0, y: 0, vx: 0, vy: 0, t: 0, acc: 0, hold: 0, el: null };
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      function rnd(a, b) { return a + Math.random() * (b - a); }
+
+      function emit(x, y, vx, vy, burst) {
+        if (!sprites.length) return;
+        if (petals.length >= MAX) petals.shift();
+        var spd = Math.hypot(vx, vy);
+        var ang = rnd(0, Math.PI * 2);
+        var kick = burst ? rnd(60, 260) : rnd(10, 90);
+        if (reduce) kick *= 0.4;
+        var size = rnd(30, 52);
+        petals.push({
+          s: sprites[(Math.random() * sprites.length) | 0],
+          x: x + rnd(-14, 14), y: y + rnd(-14, 14),
+          vx: Math.cos(ang) * kick + vx * rnd(0.12, 0.35),
+          vy: Math.sin(ang) * kick + vy * rnd(0.12, 0.35) - (burst ? rnd(20, 80) : 0),
+          rx: rnd(0, Math.PI * 2), ry: rnd(0, Math.PI * 2), rz: rnd(0, Math.PI * 2),
+          vrx: rnd(-1.2, 1.2) * (reduce ? 0.2 : 1),
+          vry: rnd(-1.2, 1.2) * (reduce ? 0.2 : 1),
+          vrz: rnd(-1.6, 1.6) * (reduce ? 0.2 : 1),
+          size: size,
+          terminalFall: rnd(35, 90) * (size / 44) * (reduce ? 0.6 : 1),
+          glideFactor: rnd(20, 50) * (reduce ? 0.3 : 1),
+          age: 0,
+          life: rnd(4.5, 7.0),
+          mass: rnd(0.8, 1.25)
+        });
+        start();
+      }
+
+      var M = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      function orient(p) {   // M = Rz * Ry * Rx, row-major
+        var cx = Math.cos(p.rx), sx = Math.sin(p.rx), cy = Math.cos(p.ry), sy = Math.sin(p.ry), cz = Math.cos(p.rz), sz = Math.sin(p.rz);
+        M[0] = cz * cy; M[1] = cz * sy * sx - sz * cx; M[2] = cz * sy * cx + sz * sx;
+        M[3] = sz * cy; M[4] = sz * sy * sx + cz * cx; M[5] = sz * sy * cx - cz * sx;
+        M[6] = -sy;     M[7] = cy * sx;                M[8] = cy * cx;
+      }
+
+      function start() {
+        if (running) return;
+        running = true; last = 0;
+        requestAnimationFrame(tick);
+      }
+
+      function tick(now) {
+        if (!last) last = now;
+        var dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+
+        if (ptr.down) {
+          ptr.hold += dt * HOLD_RATE;
+          while (ptr.hold >= 1) { ptr.hold -= 1; emit(ptr.x, ptr.y, ptr.vx, ptr.vy, false); }
+          if (now - ptr.t > 60) { ptr.vx *= 0.8; ptr.vy *= 0.8; }
+        }
+
+        var R = 150, R2 = R * R;
+        var time = now * 0.001;
+        for (var i = petals.length - 1; i >= 0; i--) {
+          var p = petals[i];
+          p.age += dt;
+          var k = p.age / p.life;
+          if (k >= 1 || p.y > H + 80 || p.x < -80 || p.x > W + 80) {
+            petals[i] = petals[petals.length - 1];
+            petals.pop();
+            continue;
+          }
+
+          if (!reduce) {
+            p.vrx += (Math.random() - 0.5) * 0.6 * dt;
+            p.vry += (Math.random() - 0.5) * 0.6 * dt;
+            p.vrz += (Math.random() - 0.5) * 0.8 * dt;
+          }
+          var damp = 1 - Math.min(dt * 0.9, 1);
+          p.vrx *= damp; p.vry *= damp; p.vrz *= damp;
+          p.rx += p.vrx * dt; p.ry += p.vry * dt; p.rz += p.vrz * dt;
+
+          orient(p);
+          if (M[0] * M[0] + M[3] * M[3] < 0.0144 || M[1] * M[1] + M[4] * M[4] < 0.0144) {
+            p.ry += 0.35; p.rx += 0.3; orient(p);       // never let a petal collapse to a line
+          }
+          var ex0 = M[0], ex1 = M[3], ey0 = M[1], ey1 = M[4], ez0 = M[2], ez1 = M[5], ez2 = M[8];
+
+          if (ptr.down) {
+            var dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
+            if (d2 < R2) {
+              var d = Math.sqrt(d2) + 0.001, f = 1 - d / R; f = f * f;
+              var sp = Math.hypot(ptr.vx, ptr.vy);
+              var gain = (reduce ? 3.2 : 7.5) * f / p.mass;
+              p.vx += ptr.vx * gain * dt;
+              p.vy += ptr.vy * gain * dt;
+              var sw = Math.min(sp, 1400) * 0.9 * f * dt * (reduce ? 0.4 : 1);
+              p.vx += (-dy / d) * sw;
+              p.vy += (dx / d) * sw;
+              p.vx -= (dx / d) * 160 * f * dt;
+              p.vy -= (dy / d) * 160 * f * dt;
+              var angKick = sp * 0.0008 * f * dt * (reduce ? 0.2 : 1);
+              p.vrx += (Math.random() - 0.5) * angKick;
+              p.vry += (Math.random() - 0.5) * angKick;
+              p.vrz += (Math.random() - 0.5) * angKick;
+            }
+          }
+
+          var flatness = Math.abs(ez2);
+          var targetVy = p.terminalFall * (1.0 - 0.4 * flatness);
+          var glideX = ez0 * p.glideFactor * flatness;
+          var glideY = ez1 * p.glideFactor * flatness;
+          var gustX = 0, gustY = 0;
+          if (!reduce) {
+            gustX = Math.sin(time * 0.7 + p.y * 0.02) * 12 + Math.sin(time * 1.3 + p.y * 0.05) * 8;
+            gustY = Math.cos(time * 0.9 + p.x * 0.03) * 10 + Math.cos(time * 1.1 + p.y * 0.04) * 6;
+          }
+          var targetVx = glideX + gustX;
+          var targetVyTotal = targetVy + gustY;
+          var blend = 1 - Math.exp(-dt * 1.7);
+          p.vx += (targetVx - p.vx) * blend;
+          p.vy += (targetVyTotal - p.vy) * blend;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          var a;
+          if (k < 0.04) a = k / 0.04;
+          else if (k > 0.7) a = (1 - k) / 0.3;
+          else a = 1;
+          var shade = 0.88 + 0.12 * Math.abs(ez2);
+          if (ez2 < 0) shade *= 0.9;
+          ctx.globalAlpha = a * shade;
+          var w = p.size, h = p.size;
+          ctx.setTransform(dpr * ex0, dpr * ex1, dpr * ey0, dpr * ey1, dpr * p.x, dpr * p.y);
+          ctx.drawImage(p.s, -w/2, -h/2, w, h);
+        }
+        ctx.globalAlpha = 1;
+
+        if (petals.length || ptr.down) requestAnimationFrame(tick);
+        else { running = false; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height); }
+      }
+
+      function down(e) {
+        if (!html.classList.contains("is-open")) return;
+        if (ptr.down) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        ptr.down = true; ptr.id = e.pointerId; ptr.el = e.currentTarget;
+        ptr.x = e.clientX; ptr.y = e.clientY; ptr.vx = 0; ptr.vy = 0; ptr.t = performance.now(); ptr.acc = 0; ptr.hold = 0;
+        try { ptr.el.setPointerCapture(e.pointerId); } catch (_) {}
+        for (var i = 0; i < BURST; i++) emit(ptr.x, ptr.y, 0, 0, true);
+        start();
+        e.preventDefault();
+      }
+      function move(e) {
+        if (!ptr.down || e.pointerId !== ptr.id) return;
+        var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [e];
+        if (!evs.length) evs = [e];
+        for (var j = 0; j < evs.length; j++) {
+          var ev = evs[j], now = performance.now();
+          var dx = ev.clientX - ptr.x, dy = ev.clientY - ptr.y;
+          var dt2 = Math.max((now - ptr.t) / 1000, 0.008);
+          var dist = Math.hypot(dx, dy);
+          var ivx = dx / dt2, ivy = dy / dt2;
+          ptr.vx = ptr.vx * 0.55 + ivx * 0.45;
+          ptr.vy = ptr.vy * 0.55 + ivy * 0.45;
+          ptr.acc += dist;
+          var n = 0;
+          while (ptr.acc >= STEP && n < 6) {
+            ptr.acc -= STEP; n++;
+            var t = 1 - ptr.acc / (dist || 1);
+            emit(ptr.x + dx * Math.min(Math.max(t, 0), 1), ptr.y + dy * Math.min(Math.max(t, 0), 1), ptr.vx, ptr.vy, false);
+          }
+          ptr.x = ev.clientX; ptr.y = ev.clientY; ptr.t = now;
+        }
+      }
+      function up(e) {
+        if (!ptr.down || (e && e.pointerId !== ptr.id)) return;
+        ptr.down = false;
+        try { if (ptr.el) ptr.el.releasePointerCapture(ptr.id); } catch (_) {}
+      }
+      Array.prototype.forEach.call(hits, function (el) {
+        el.addEventListener("pointerdown", down);
+        el.addEventListener("pointermove", move);
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointercancel", up);
+        el.addEventListener("lostpointercapture", up);
+        el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) { up(); petals.length = 0; } });
     })();
   </script>
 
