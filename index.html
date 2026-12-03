@@ -10,7 +10,7 @@
   <link rel="canonical" href="https://jeanekarol.me/">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preload" as="image" href="invite-card.webp" type="image/webp">
+  <link rel="preload" as="image" href="invite-card-2027.webp" type="image/webp">
   <link rel="preload" as="image" href="env-paper.webp" type="image/webp">
   <link rel="preload" as="image" href="env-seal-sh.webp" type="image/webp">
   <link rel="preload" as="image" href="env-front.webp" type="image/webp">
@@ -64,7 +64,7 @@
       min-height: 100svh;
     }
 
-    /* ——— The card IS the invitation artwork (invite-card.webp = invite-ref.jpg with the
+    /* ——— The card IS the invitation artwork (invite-card-2027.webp = invite-ref.jpg with the
          K♥J monogram, the plane and the little flourish above the rings lifted out so they can
          animate / make room for the RSVP button). Everything is placed in % of the card. ——— */
     body {
@@ -741,7 +741,129 @@
       pointer-events: auto;
     }
 
+    /* —— Calendar hit area over the icon + date on the artwork —— */
+    .invite .cal-hit {
+      position: absolute;
+      z-index: 6;
+      left: 11.52%;
+      top: 55.34%;
+      width: 42.19%;
+      height: 8.98%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      pointer-events: auto;
+      border-radius: 0.35rem;
+    }
+    .invite .cal-hit:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 1.5px var(--gold);
+    }
+
+    /* —— Calendar confirm sheet (same language as the RSVP sheet) —— */
+    .cal-root {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+    .cal-root.is-on {
+      pointer-events: auto;
+      opacity: 1;
+      visibility: visible;
+    }
+    .cal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(74, 52, 32, 0.38);
+    }
+    .cal-panel {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 26.5rem);
+      background:
+        radial-gradient(ellipse at 18% 0%, rgba(255,255,255,0.45), transparent 46%),
+        var(--cream);
+      color: var(--ink);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -8px 40px rgba(80, 45, 15, 0.18);
+      padding: 1.35rem 1.35rem calc(1.35rem + env(safe-area-inset-bottom));
+      transform: translateY(18px);
+      transition: transform 0.42s cubic-bezier(0.22, 0.65, 0.2, 1);
+      text-align: center;
+    }
+    .cal-root.is-on .cal-panel { transform: translateY(0); }
+    @media (min-width: 600px) {
+      .cal-root { align-items: center; }
+      .cal-panel {
+        border-radius: 16px;
+        transform: translateY(12px);
+        box-shadow: 0 18px 50px rgba(80, 45, 15, 0.22);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cal-root, .cal-panel { transition: none !important; }
+      .cal-root .cal-panel { transform: none !important; }
+    }
+    .cal-lead {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.28rem;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 0.35rem 2.1rem 1.05rem;
+    }
+    .cal-add,
+    .cal-choice-btn,
+    .cal-cancel {
+      appearance: none;
+      -webkit-appearance: none;
+      display: block;
+      width: 100%;
+      margin: 0.45rem 0 0;
+      padding: 0.62rem 1rem 0.68rem;
+      border-radius: 999px;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.12rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-add,
+    .cal-choice-btn {
+      border: 0;
+      background: var(--gold);
+      color: var(--cream);
+    }
+    .cal-cancel {
+      border: 1px solid rgba(166, 124, 40, 0.45);
+      background: transparent;
+      color: var(--gold-deep);
+    }
+    .cal-add:focus-visible,
+    .cal-choice-btn:focus-visible,
+    .cal-cancel:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+    .cal-step[hidden] { display: none !important; }
+
     /* —— Music: appears after the envelope opens; does not cover the card or RSVP —— */
+
     .music-toggle {
       display: none;
       position: fixed;
@@ -818,10 +940,10 @@
   <div class="env-card-shadow" aria-hidden="true"></div>
   <main class="invite">
     <h1 class="sr-only">Karol &amp; Jean</h1>
-    <p class="sr-only">K e J. Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2028, 16h30. Igreja Nossa Senhora do Carmo, Pirenópolis – GO. Será uma honra compartilhar este momento tão especial com você!</p>
+    <p class="sr-only">K e J. Com imensa alegria, convidamos você para celebrar o nosso casamento! 13 de Fevereiro de 2027, 16h30. Igreja Nossa Senhora do Carmo, Pirenópolis – GO. Será uma honra compartilhar este momento tão especial com você!</p>
 
     <div class="card-img" aria-hidden="true">
-      <img src="invite-card.webp" alt="" width="1024" height="1536" decoding="async">
+      <img src="invite-card-2027.webp" alt="" width="1024" height="1536" decoding="async">
     </div>
     <img class="ov maple" src="maple-cut.webp" alt="" width="189" height="204" aria-hidden="true">
     <svg class="kj" viewBox="0 0 1024 1536" aria-hidden="true" focusable="false">
@@ -855,6 +977,8 @@
       <image href="kj-letters.webp" x="176" y="195" width="535" height="329" mask="url(#kj-mask)"/>
     </svg>
     <img class="ov kj-heart" src="kj-heart.webp" alt="" width="93" height="78" aria-hidden="true">
+
+    <button type="button" class="cal-hit" id="cal-hit" aria-label="Adicionar ao calendário, 13 de Fevereiro de 2027" aria-haspopup="dialog" aria-controls="cal-dialog"></button>
 
     <a class="map"
        href="https://www.google.com/maps/search/?api=1&amp;query=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO"
@@ -910,6 +1034,25 @@
       <div class="rsvp-success" id="rsvp-success">
         <h3 id="rsvp-thanks-title">Obrigado! Presença confirmada</h3>
         <p id="rsvp-thanks-body">Mal podemos esperar para celebrar com você.</p>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="cal-root" id="cal-dialog" role="dialog" aria-modal="true" aria-labelledby="cal-title" hidden>
+    <div class="cal-backdrop" data-cal-close="1"></div>
+    <div class="cal-panel">
+      <button type="button" class="rsvp-close-x" data-cal-close="1" aria-label="Fechar">&times;</button>
+      <div class="cal-step" id="cal-confirm">
+        <p class="cal-lead" id="cal-title">Deseja adicionar ao calendário?</p>
+        <button type="button" class="cal-add" id="cal-add">Adicionar</button>
+        <button type="button" class="cal-cancel" data-cal-close="1">Cancelar</button>
+      </div>
+      <div class="cal-step" id="cal-choice" hidden>
+        <p class="cal-lead" id="cal-choice-title">Como deseja adicionar?</p>
+        <button type="button" class="cal-choice-btn" id="cal-ics">Apple / Outlook (.ics)</button>
+        <button type="button" class="cal-choice-btn" id="cal-google">Google Agenda</button>
+        <button type="button" class="cal-cancel" data-cal-close="1">Cancelar</button>
       </div>
     </div>
   </div>
@@ -1339,9 +1482,114 @@
         });
       }
 
+
+      /* —— Calendar confirm + .ics / Google Agenda —— */
+      var CAL_ICS_HREF = "casamento.ics";
+      var CAL_GOOGLE = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Casamento%20Karol%20%26%20Jean&dates=20270213T163000/20270213T230000&ctz=America/Sao_Paulo&location=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO&details=https%3A%2F%2Fjeanekarol.me";
+      var CAL_ICS_BODY = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//jeanekarol.me//Convite//PT\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VTIMEZONE\r\nTZID:America/Sao_Paulo\r\nX-LIC-LOCATION:America/Sao_Paulo\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:-0300\r\nTZOFFSETTO:-0300\r\nTZNAME:-03\r\nDTSTART:19700101T000000\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:casamento-karol-jean-20270213@jeanekarol.me\r\nDTSTAMP:20261203T000000Z\r\nDTSTART;TZID=America/Sao_Paulo:20270213T163000\r\nDTEND;TZID=America/Sao_Paulo:20270213T230000\r\nSUMMARY:Casamento Karol & Jean\r\nLOCATION:Igreja Nossa Senhora do Carmo, Pirenópolis - GO\r\nDESCRIPTION:https://jeanekarol.me\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Casamento Karol & Jean\r\nTRIGGER:-P1D\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+
+      var calRoot = document.getElementById("cal-dialog");
+      var calHit = document.getElementById("cal-hit");
+      var calConfirm = document.getElementById("cal-confirm");
+      var calChoice = document.getElementById("cal-choice");
+      var calAdd = document.getElementById("cal-add");
+      var calIcs = document.getElementById("cal-ics");
+      var calGoogle = document.getElementById("cal-google");
+
+      function isApplePlatform() {
+        var ua = navigator.userAgent || "";
+        if (/iPhone|iPad|iPod/.test(ua)) return true;
+        if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
+        if (/Macintosh|Mac OS X/.test(ua)) return true;
+        return false;
+      }
+
+      function calReset() {
+        if (calConfirm) calConfirm.hidden = false;
+        if (calChoice) calChoice.hidden = true;
+        if (calRoot) calRoot.setAttribute("aria-labelledby", "cal-title");
+      }
+
+      function calOpen() {
+        if (!calRoot) return;
+        calReset();
+        calRoot.hidden = false;
+        calRoot.classList.add("is-on");
+        requestAnimationFrame(function () { if (calAdd) calAdd.focus(); });
+      }
+
+      function calClose() {
+        if (!calRoot) return;
+        calRoot.classList.remove("is-on");
+        setTimeout(function () {
+          if (!calRoot.classList.contains("is-on")) {
+            calRoot.hidden = true;
+            calReset();
+          }
+        }, 400);
+        if (calHit) calHit.focus();
+      }
+
+      function downloadIcs() {
+        try {
+          var blob = new Blob([CAL_ICS_BODY], { type: "text/calendar;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "casamento.ics";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        } catch (err) {
+          var a = document.createElement("a");
+          a.href = CAL_ICS_HREF;
+          a.download = "casamento.ics";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+      }
+
+      function openGoogleCal() {
+        window.open(CAL_GOOGLE, "_blank", "noopener,noreferrer");
+      }
+
+      function showCalChoice() {
+        if (calConfirm) calConfirm.hidden = true;
+        if (calChoice) calChoice.hidden = false;
+        if (calRoot) calRoot.setAttribute("aria-labelledby", "cal-choice-title");
+        requestAnimationFrame(function () { if (calIcs) calIcs.focus(); });
+      }
+
+      function onCalAdd() {
+        if (isApplePlatform()) {
+          downloadIcs();
+          calClose();
+        } else {
+          showCalChoice();
+        }
+      }
+
+      if (calHit) calHit.addEventListener("click", calOpen);
+      if (calAdd) calAdd.addEventListener("click", onCalAdd);
+      if (calIcs) calIcs.addEventListener("click", function () { downloadIcs(); calClose(); });
+      if (calGoogle) calGoogle.addEventListener("click", function () { openGoogleCal(); calClose(); });
+      if (calRoot) {
+        calRoot.addEventListener("click", function (e) {
+          if (e.target && e.target.getAttribute("data-cal-close")) calClose();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && calRoot.classList.contains("is-on")) calClose();
+        });
+      }
+      window.__calOpen = calOpen;
+      window.__downloadIcs = downloadIcs;
+      window.__calGoogle = CAL_GOOGLE;
+
       function init() {
         var p = new URLSearchParams(location.search);
-        if (shot === "env-open" || shot === "final" || shot === "mid" || shot === "rsvp" || shot === "rsvp-form" || shot === "rsvp-success") {
+        if (shot === "env-open" || shot === "final" || shot === "mid" || shot === "rsvp" || shot === "rsvp-form" || shot === "rsvp-success" || shot === "cal") {
           opened = true;
           html.classList.remove("is-sealed");
           html.classList.add("is-open");
@@ -1352,6 +1600,13 @@
             if (plane) { plane.style.animation = "none"; plane.style.opacity = "0"; }
             rsvpOpen();
             if (shot === "rsvp-success") rsvpThanks(true);
+            return;
+          }
+          if (shot === "cal") {
+            var mapleCal = document.querySelector(".maple");
+            if (mapleCal) mapleCal.style.animation = "none";
+            if (plane) { plane.style.animation = "none"; plane.style.opacity = "0"; }
+            calOpen();
             return;
           }
           requestAnimationFrame(function () { startPlane(); });
