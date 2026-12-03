@@ -862,6 +862,30 @@
     }
     .cal-step[hidden] { display: none !important; }
 
+    .cal-alt {
+      display: block;
+      width: 100%;
+      margin: 0.7rem 0 0.15rem;
+      padding: 0.4rem 1rem 0.44rem;
+      border: 0;
+      background: transparent;
+      color: var(--gold-deep);
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 0.98rem;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .cal-alt:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--gold);
+    }
+
     /* —— Music: appears after the envelope opens; does not cover the card or RSVP —— */
 
     .music-toggle {
@@ -1080,12 +1104,7 @@
         <p class="cal-lead" id="cal-title">Deseja adicionar ao calendário?</p>
         <button type="button" class="cal-add" id="cal-add">Adicionar</button>
         <button type="button" class="cal-cancel" data-cal-close="1">Cancelar</button>
-      </div>
-      <div class="cal-step" id="cal-choice" hidden>
-        <p class="cal-lead" id="cal-choice-title">Como deseja adicionar?</p>
-        <button type="button" class="cal-choice-btn" id="cal-ics">Apple / Outlook (.ics)</button>
-        <button type="button" class="cal-choice-btn" id="cal-google">Google Agenda</button>
-        <button type="button" class="cal-cancel" data-cal-close="1">Cancelar</button>
+        <button type="button" class="cal-alt" id="cal-alt">Usar outro calendário</button>
       </div>
     </div>
   </div>
@@ -1517,29 +1536,47 @@
 
 
       /* —— Calendar confirm + .ics / Google Agenda —— */
-      var CAL_ICS_HREF = "casamento.ics";
+      var CAL_ICS_HREF = "https://jeanekarol.me/casamento.ics";
       var CAL_GOOGLE = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=Casamento%20Karol%20%26%20Jean&dates=20270213T163000/20270213T230000&ctz=America/Sao_Paulo&location=Igreja%20Nossa%20Senhora%20do%20Carmo%2C%20Piren%C3%B3polis%20-%20GO&details=https%3A%2F%2Fjeanekarol.me";
-      var CAL_ICS_BODY = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//jeanekarol.me//Convite//PT\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\nBEGIN:VTIMEZONE\r\nTZID:America/Sao_Paulo\r\nX-LIC-LOCATION:America/Sao_Paulo\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:-0300\r\nTZOFFSETTO:-0300\r\nTZNAME:-03\r\nDTSTART:19700101T000000\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nUID:casamento-karol-jean-20270213@jeanekarol.me\r\nDTSTAMP:20261203T000000Z\r\nDTSTART;TZID=America/Sao_Paulo:20270213T163000\r\nDTEND;TZID=America/Sao_Paulo:20270213T230000\r\nSUMMARY:Casamento Karol & Jean\r\nLOCATION:Igreja Nossa Senhora do Carmo, Pirenópolis - GO\r\nDESCRIPTION:https://jeanekarol.me\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Casamento Karol & Jean\r\nTRIGGER:-P1D\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
       var calRoot = document.getElementById("cal-dialog");
       var calHit = document.getElementById("cal-hit");
       var calConfirm = document.getElementById("cal-confirm");
-      var calChoice = document.getElementById("cal-choice");
       var calAdd = document.getElementById("cal-add");
-      var calIcs = document.getElementById("cal-ics");
-      var calGoogle = document.getElementById("cal-google");
+      var calAlt = document.getElementById("cal-alt");
 
-      function isApplePlatform() {
+      function isAppleCalendarPrimary() {
         var ua = navigator.userAgent || "";
+        // iOS / iPadOS (any browser)
         if (/iPhone|iPad|iPod/.test(ua)) return true;
+        // iPadOS 13+ that reports as MacIntel with touch
         if (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return true;
-        if (/Macintosh|Mac OS X/.test(ua)) return true;
+        // macOS Safari only (exclude Chrome, Edge, Firefox, Opera, etc.)
+        if (/Macintosh|Mac OS X/.test(ua) && /Safari/.test(ua) && !/Chrome|CriOS|Chromium|Edg|FxiOS|OPR/.test(ua)) return true;
         return false;
+      }
+
+      function isInAppBrowser() {
+        var ua = navigator.userAgent || "";
+        return /FBAN|FBAV|FB_IAB|Instagram|Messenger|WhatsApp/.test(ua) || (/\bwv\b/.test(ua) && /Android/.test(ua));
+      }
+
+      function openAppleCalendar() {
+        calClose();
+        location.assign(CAL_ICS_HREF);
+      }
+
+      function openGoogleCalendar() {
+        if (isInAppBrowser()) {
+          location.assign(CAL_GOOGLE);
+        } else {
+          window.open(CAL_GOOGLE, "_blank", "noopener,noreferrer");
+          calClose();
+        }
       }
 
       function calReset() {
         if (calConfirm) calConfirm.hidden = false;
-        if (calChoice) calChoice.hidden = true;
         if (calRoot) calRoot.setAttribute("aria-labelledby", "cal-title");
       }
 
@@ -1563,51 +1600,25 @@
         if (calHit) calHit.focus();
       }
 
-      function downloadIcs() {
-        try {
-          var blob = new Blob([CAL_ICS_BODY], { type: "text/calendar;charset=utf-8" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url;
-          a.download = "casamento.ics";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-        } catch (err) {
-          var a = document.createElement("a");
-          a.href = CAL_ICS_HREF;
-          a.download = "casamento.ics";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+      function onCalAdd() {
+        if (isAppleCalendarPrimary()) {
+          openAppleCalendar();
+        } else {
+          openGoogleCalendar();
         }
       }
 
-      function openGoogleCal() {
-        window.open(CAL_GOOGLE, "_blank", "noopener,noreferrer");
-      }
-
-      function showCalChoice() {
-        if (calConfirm) calConfirm.hidden = true;
-        if (calChoice) calChoice.hidden = false;
-        if (calRoot) calRoot.setAttribute("aria-labelledby", "cal-choice-title");
-        requestAnimationFrame(function () { if (calIcs) calIcs.focus(); });
-      }
-
-      function onCalAdd() {
-        if (isApplePlatform()) {
-          downloadIcs();
-          calClose();
+      function onCalAlt() {
+        if (isAppleCalendarPrimary()) {
+          openGoogleCalendar();
         } else {
-          showCalChoice();
+          openAppleCalendar();
         }
       }
 
       if (calHit) calHit.addEventListener("click", calOpen);
       if (calAdd) calAdd.addEventListener("click", onCalAdd);
-      if (calIcs) calIcs.addEventListener("click", function () { downloadIcs(); calClose(); });
-      if (calGoogle) calGoogle.addEventListener("click", function () { openGoogleCal(); calClose(); });
+      if (calAlt) calAlt.addEventListener("click", onCalAlt);
       if (calRoot) {
         calRoot.addEventListener("click", function (e) {
           if (e.target && e.target.getAttribute("data-cal-close")) calClose();
@@ -1617,8 +1628,11 @@
         });
       }
       window.__calOpen = calOpen;
-      window.__downloadIcs = downloadIcs;
-      window.__calGoogle = CAL_GOOGLE;
+      window.__calApple = openAppleCalendar;
+      window.__calGoogle = openGoogleCalendar;
+      window.__calGoogleUrl = CAL_GOOGLE;
+      window.__calIcsUrl = CAL_ICS_HREF;
+      window.__isAppleCalendarPrimary = isAppleCalendarPrimary;
 
       function init() {
         var p = new URLSearchParams(location.search);
@@ -1709,6 +1723,7 @@
       }
 
       var petals = [];
+      var showered = false, shower = null;
       var running = false, last = 0;
       var ptr = { down: false, id: null, x: 0, y: 0, vx: 0, vy: 0, t: 0, acc: 0, hold: 0, el: null };
 
@@ -1723,28 +1738,40 @@
 
       function rnd(a, b) { return a + Math.random() * (b - a); }
 
-      function emit(x, y, vx, vy, burst) {
+      function emit(x, y, vx, vy, burst, gentle) {
         if (!sprites.length) return;
         if (petals.length >= MAX) petals.shift();
         var spd = Math.hypot(vx, vy);
         var ang = rnd(0, Math.PI * 2);
-        var kick = burst ? rnd(60, 260) : rnd(10, 90);
-        if (reduce) kick *= 0.4;
-        var size = rnd(30, 52);
+        var kick, size, term, life;
+        if (gentle) {
+          kick = 0;
+          size = rnd(28, 46);
+          term = rnd(35, 90) * (size / 44) * (reduce ? 0.6 : 1) * 1.35;
+          life = rnd(5.5, 7.5);
+        } else {
+          kick = burst ? rnd(60, 260) : rnd(10, 90);
+          if (reduce) kick *= 0.4;
+          size = rnd(30, 52);
+          term = rnd(35, 90) * (size / 44) * (reduce ? 0.6 : 1);
+          life = rnd(4.5, 7.0);
+        }
+        var jx = gentle ? rnd(-12, 12) : 0;
+        var jy = gentle ? rnd(-12, 12) : 0;
         petals.push({
           s: sprites[(Math.random() * sprites.length) | 0],
           x: x + rnd(-14, 14), y: y + rnd(-14, 14),
-          vx: Math.cos(ang) * kick + vx * rnd(0.12, 0.35),
-          vy: Math.sin(ang) * kick + vy * rnd(0.12, 0.35) - (burst ? rnd(20, 80) : 0),
+          vx: (gentle ? vx + jx : Math.cos(ang) * kick + vx * rnd(0.12, 0.35)),
+          vy: (gentle ? vy + jy : Math.sin(ang) * kick + vy * rnd(0.12, 0.35) - (burst ? rnd(20, 80) : 0)),
           rx: rnd(0, Math.PI * 2), ry: rnd(0, Math.PI * 2), rz: rnd(0, Math.PI * 2),
           vrx: rnd(-1.2, 1.2) * (reduce ? 0.2 : 1),
           vry: rnd(-1.2, 1.2) * (reduce ? 0.2 : 1),
           vrz: rnd(-1.6, 1.6) * (reduce ? 0.2 : 1),
           size: size,
-          terminalFall: rnd(35, 90) * (size / 44) * (reduce ? 0.6 : 1),
+          terminalFall: term,
           glideFactor: rnd(20, 50) * (reduce ? 0.3 : 1),
           age: 0,
-          life: rnd(4.5, 7.0),
+          life: life,
           mass: rnd(0.8, 1.25)
         });
         start();
@@ -1764,6 +1791,13 @@
         requestAnimationFrame(tick);
       }
 
+      function scheduleShower() {
+        setTimeout(function () {
+          shower = { t0: performance.now(), emitted: 0, total: reduce ? 4 : 38, dur: 3.4 };
+          start();
+        }, 450);
+      }
+
       function tick(now) {
         if (!last) last = now;
         var dt = Math.min((now - last) / 1000, 0.05);
@@ -1775,6 +1809,35 @@
           ptr.hold += dt * HOLD_RATE;
           while (ptr.hold >= 1) { ptr.hold -= 1; emit(ptr.x, ptr.y, ptr.vx, ptr.vy, false); }
           if (now - ptr.t > 60) { ptr.vx *= 0.8; ptr.vy *= 0.8; }
+        }
+
+        if (shower) {
+          var u = Math.min((now - shower.t0) / (shower.dur * 1000), 1);
+          var target = shower.total * (1 - (1 - u) * (1 - u));
+          while (shower.emitted < Math.round(target)) {
+            var src = Math.random();
+            var sx, sy, svx, svy;
+            if (src < 0.6) {
+              var invite = document.querySelector(".invite");
+              var rect = invite ? invite.getBoundingClientRect() : {left:0, top:0, width:W, right:W, bottom:0};
+              var inset = rect.width * 0.06;
+              sx = rect.left + inset + Math.random() * (rect.width - 2 * inset);
+              sy = Math.max(-30, rect.top - 24);
+              svx = 0; svy = 0;
+            } else {
+              var rose = hits[Math.floor(Math.random() * hits.length)];
+              var rrect = rose.getBoundingClientRect();
+              sx = rrect.left + rrect.width / 2 + (Math.random() - 0.5) * 44;
+              sy = rrect.top + rrect.height / 2 + (Math.random() - 0.5) * 44;
+              svx = rnd(10, 60);
+              svy = rnd(0, 40);
+            }
+            emit(sx, sy, svx, svy, false, true);
+            shower.emitted++;
+          }
+          if (shower.emitted >= shower.total) {
+            shower = null;
+          }
         }
 
         var R = 150, R2 = R * R;
@@ -1854,7 +1917,7 @@
         }
         ctx.globalAlpha = 1;
 
-        if (petals.length || ptr.down) requestAnimationFrame(tick);
+        if (petals.length || ptr.down || shower) requestAnimationFrame(tick);
         else { running = false; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height); }
       }
 
@@ -1904,7 +1967,21 @@
         el.addEventListener("lostpointercapture", up);
         el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
       });
-      document.addEventListener("visibilitychange", function () { if (document.hidden) { up(); petals.length = 0; } });
+      document.addEventListener("visibilitychange", function () { if (document.hidden) { up(); petals.length = 0; shower = null; } });
+
+      /* automatic one‑time petal shower when the card opens */
+      if (!html.classList.contains("is-open")) {
+        var observer = new MutationObserver(function (mutations) {
+          if (html.classList.contains("is-open") && !showered) {
+            showered = true;
+            scheduleShower();
+            observer.disconnect();
+          }
+        });
+        observer.observe(html, { attributes: true, attributeFilter: ["class"] });
+      } else {
+        showered = true; // already open, do not shower
+      }
     })();
   </script>
 
